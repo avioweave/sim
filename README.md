@@ -114,6 +114,7 @@ More of the family: [yoke](https://github.com/lewismoten/avioweave-yoke),
 [hangar](https://github.com/lewismoten/avioweave-hangar),
 [liveries](https://github.com/lewismoten/avioweave-liveries),
 [radio chatter](https://github.com/lewismoten/avioweave-radio-chatter),
+[terrain](https://github.com/lewismoten/avioweave-terrain) (a pilot that turns free aerial imagery into material maps),
 [ground school](https://github.com/lewismoten/avioweave-ground-school).
 
 ## License and credits
