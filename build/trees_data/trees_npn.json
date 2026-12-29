@@ -1,0 +1,1153 @@
+{
+ "citation": "USA National Phenology Network. 2026. Plant and animal phenology data. Data type: Individual\nPhenometrics. 2012-01-01 to 2025-12-31 for VA, MD, WV, DC, PA, NC. USA-NPN, Tucson, Arizona, USA.\nhttp://doi.org/10.5066/F78S4N1V  (accessed 2026-12-25).",
+ "license": "CC BY 4.0",
+ "license_url": "https://usanpn.org/terms#DataUse",
+ "normalised_to": {
+  "lat": 38.92,
+  "elev_m": 200.0
+ },
+ "species": {
+  "Fagus grandifolia": {
+   "npn_id": 79,
+   "records": 4084,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 525,
+     "first_median": 111,
+     "first_p25": 101,
+     "first_p75": 118,
+     "last_median": 117
+    },
+    "Falling leaves": {
+     "n": 543,
+     "first_median": 260,
+     "first_p25": 242,
+     "first_p75": 285,
+     "last_median": 294
+    },
+    "Leaves": {
+     "n": 472,
+     "first_median": 113,
+     "first_p25": 104,
+     "first_p75": 122,
+     "last_median": 303
+    },
+    "Colored leaves": {
+     "n": 534,
+     "first_median": 255,
+     "first_p25": 235,
+     "first_p75": 279,
+     "last_median": 311
+    },
+    "Flowers or flower buds": {
+     "n": 119,
+     "first_median": 107,
+     "first_p25": 89,
+     "first_p75": 134,
+     "last_median": 111
+    },
+    "Open flowers": {
+     "n": 110,
+     "first_median": 114,
+     "first_p25": 106,
+     "first_p75": 130,
+     "last_median": 120
+    }
+   }
+  },
+  "Platanus occidentalis": {
+   "npn_id": 970,
+   "records": 659,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 41,
+     "first_median": 98,
+     "first_p25": 90,
+     "first_p75": 118,
+     "last_median": 114
+    },
+    "Leaves": {
+     "n": 34,
+     "first_median": 106,
+     "first_p25": 97,
+     "first_p75": 112,
+     "last_median": 117
+    },
+    "Colored leaves": {
+     "n": 17,
+     "first_median": 264,
+     "first_p25": 245,
+     "first_p75": 287,
+     "last_median": 305
+    },
+    "Flowers or flower buds": {
+     "n": 28,
+     "first_median": 104,
+     "first_p25": 97,
+     "first_p75": 127,
+     "last_median": 105
+    },
+    "Falling leaves": {
+     "n": 23,
+     "first_median": 271,
+     "first_p25": 252,
+     "first_p75": 288,
+     "last_median": 297
+    },
+    "Open flowers": {
+     "n": 15,
+     "first_median": 109,
+     "first_p25": 102,
+     "first_p75": 132,
+     "last_median": 123
+    }
+   }
+  },
+  "Prunus serotina": {
+   "npn_id": 28,
+   "records": 3163,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 320,
+     "first_median": 90,
+     "first_p25": 79,
+     "first_p75": 103,
+     "last_median": 100
+    },
+    "Leaves": {
+     "n": 311,
+     "first_median": 98,
+     "first_p25": 87,
+     "first_p75": 122,
+     "last_median": 260
+    },
+    "Flowers or flower buds": {
+     "n": 210,
+     "first_median": 110,
+     "first_p25": 98,
+     "first_p75": 119,
+     "last_median": 115
+    },
+    "Open flowers": {
+     "n": 123,
+     "first_median": 122,
+     "first_p25": 114,
+     "first_p75": 127,
+     "last_median": 124
+    },
+    "Falling leaves": {
+     "n": 307,
+     "first_median": 281,
+     "first_p25": 260,
+     "first_p75": 297,
+     "last_median": 298
+    },
+    "Colored leaves": {
+     "n": 286,
+     "first_median": 251,
+     "first_p25": 153,
+     "first_p75": 275,
+     "last_median": 281
+    }
+   }
+  },
+  "Robinia pseudoacacia": {
+   "npn_id": 33,
+   "records": 452,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 57,
+     "first_median": 110,
+     "first_p25": 100,
+     "first_p75": 121,
+     "last_median": 116
+    },
+    "Falling leaves": {
+     "n": 44,
+     "first_median": 303,
+     "first_p25": 289,
+     "first_p75": 319,
+     "last_median": 315
+    },
+    "Leaves": {
+     "n": 48,
+     "first_median": 124,
+     "first_p25": 110,
+     "first_p75": 230,
+     "last_median": 253
+    },
+    "Colored leaves": {
+     "n": 56,
+     "first_median": 290,
+     "first_p25": 279,
+     "first_p75": 315,
+     "last_median": 308
+    },
+    "Flowers or flower buds": {
+     "n": 13,
+     "first_median": 118,
+     "first_p25": 114,
+     "first_p75": 125,
+     "last_median": 130
+    },
+    "Open flowers": {
+     "n": 10,
+     "first_median": 125,
+     "first_p25": 123,
+     "first_p75": 135,
+     "last_median": 132
+    }
+   }
+  },
+  "Quercus velutina": {
+   "npn_id": 1159,
+   "records": 775,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 110,
+     "first_median": 98,
+     "first_p25": 89,
+     "first_p75": 105,
+     "last_median": 109
+    },
+    "Falling leaves": {
+     "n": 80,
+     "first_median": 267,
+     "first_p25": 107,
+     "first_p75": 287,
+     "last_median": 310
+    },
+    "Leaves": {
+     "n": 102,
+     "first_median": 103,
+     "first_p25": 94,
+     "first_p75": 111,
+     "last_median": 118
+    },
+    "Colored leaves": {
+     "n": 72,
+     "first_median": 267,
+     "first_p25": 127,
+     "first_p75": 277,
+     "last_median": 315
+    },
+    "Flowers or flower buds": {
+     "n": 40,
+     "first_median": 105,
+     "first_p25": 98,
+     "first_p75": 110,
+     "last_median": 106
+    },
+    "Open flowers": {
+     "n": 42,
+     "first_median": 103,
+     "first_p25": 102,
+     "first_p75": 112,
+     "last_median": 115
+    }
+   }
+  },
+  "Juglans nigra": {
+   "npn_id": 80,
+   "records": 2854,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 369,
+     "first_median": 110,
+     "first_p25": 105,
+     "first_p75": 118,
+     "last_median": 121
+    },
+    "Falling leaves": {
+     "n": 434,
+     "first_median": 237,
+     "first_p25": 231,
+     "first_p75": 249,
+     "last_median": 302
+    },
+    "Leaves": {
+     "n": 297,
+     "first_median": 114,
+     "first_p25": 107,
+     "first_p75": 120,
+     "last_median": 294
+    },
+    "Colored leaves": {
+     "n": 340,
+     "first_median": 229,
+     "first_p25": 222,
+     "first_p75": 233,
+     "last_median": 301
+    },
+    "Flowers or flower buds": {
+     "n": 57,
+     "first_median": 119,
+     "first_p25": 104,
+     "first_p75": 130,
+     "last_median": 130
+    },
+    "Open flowers": {
+     "n": 292,
+     "first_median": 121,
+     "first_p25": 115,
+     "first_p75": 128,
+     "last_median": 134
+    }
+   }
+  },
+  "Nyssa sylvatica": {
+   "npn_id": 941,
+   "records": 487,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 45,
+     "first_median": 106,
+     "first_p25": 99,
+     "first_p75": 111,
+     "last_median": 119
+    },
+    "Falling leaves": {
+     "n": 66,
+     "first_median": 263,
+     "first_p25": 253,
+     "first_p75": 293,
+     "last_median": 312
+    },
+    "Leaves": {
+     "n": 51,
+     "first_median": 116,
+     "first_p25": 112,
+     "first_p75": 120,
+     "last_median": 280
+    },
+    "Colored leaves": {
+     "n": 44,
+     "first_median": 250,
+     "first_p25": 225,
+     "first_p75": 263,
+     "last_median": 312
+    },
+    "Flowers or flower buds": {
+     "n": 6,
+     "first_median": 77,
+     "first_p25": 77,
+     "first_p75": 136,
+     "last_median": 98
+    },
+    "Open flowers": {
+     "n": 7,
+     "first_median": 136,
+     "first_p25": 126,
+     "first_p75": 140,
+     "last_median": 141
+    }
+   }
+  },
+  "Acer negundo": {
+   "npn_id": 2,
+   "records": 1235,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 163,
+     "first_median": 90,
+     "first_p25": 80,
+     "first_p75": 99,
+     "last_median": 103
+    },
+    "Falling leaves": {
+     "n": 123,
+     "first_median": 261,
+     "first_p25": 247,
+     "first_p75": 280,
+     "last_median": 303
+    },
+    "Leaves": {
+     "n": 114,
+     "first_median": 95,
+     "first_p25": 91,
+     "first_p75": 102,
+     "last_median": 303
+    },
+    "Colored leaves": {
+     "n": 145,
+     "first_median": 252,
+     "first_p25": 231,
+     "first_p75": 274,
+     "last_median": 298
+    },
+    "Flowers or flower buds": {
+     "n": 65,
+     "first_median": 84,
+     "first_p25": 67,
+     "first_p75": 105,
+     "last_median": 107
+    },
+    "Open flowers": {
+     "n": 70,
+     "first_median": 93,
+     "first_p25": 86,
+     "first_p75": 104,
+     "last_median": 107
+    }
+   }
+  },
+  "Pyrus calleryana": {
+   "npn_id": 1632,
+   "records": 217,
+   "phases": {
+    "Leaves": {
+     "n": 9,
+     "first_median": 95,
+     "first_p25": 69,
+     "first_p75": 105,
+     "last_median": 129
+    },
+    "Colored leaves": {
+     "n": 5,
+     "first_median": 250,
+     "first_p25": 94,
+     "first_p75": 281,
+     "last_median": 318
+    },
+    "Open flowers": {
+     "n": 5,
+     "first_median": 101,
+     "first_p25": 70,
+     "first_p75": 110,
+     "last_median": 110
+    }
+   }
+  },
+  "Quercus montana": {
+   "npn_id": 1212,
+   "records": 366,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 28,
+     "first_median": 103,
+     "first_p25": 98,
+     "first_p75": 112,
+     "last_median": 108
+    },
+    "Leaves": {
+     "n": 28,
+     "first_median": 113,
+     "first_p25": 106,
+     "first_p75": 118,
+     "last_median": 289
+    },
+    "Flowers or flower buds": {
+     "n": 12,
+     "first_median": 107,
+     "first_p25": 103,
+     "first_p75": 115,
+     "last_median": 117
+    },
+    "Open flowers": {
+     "n": 8,
+     "first_median": 109,
+     "first_p25": 105,
+     "first_p75": 115,
+     "last_median": 120
+    },
+    "Colored leaves": {
+     "n": 25,
+     "first_median": 278,
+     "first_p25": 264,
+     "first_p75": 289,
+     "last_median": 306
+    },
+    "Falling leaves": {
+     "n": 21,
+     "first_median": 291,
+     "first_p25": 264,
+     "first_p75": 299,
+     "last_median": 306
+    }
+   }
+  },
+  "Tsuga canadensis": {
+   "npn_id": 56,
+   "records": 424,
+   "phases": {}
+  },
+  "Cercis canadensis": {
+   "npn_id": 7,
+   "records": 6788,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 541,
+     "first_median": 103,
+     "first_p25": 93,
+     "first_p75": 112,
+     "last_median": 115
+    },
+    "Leaves": {
+     "n": 485,
+     "first_median": 109,
+     "first_p25": 100,
+     "first_p75": 117,
+     "last_median": 277
+    },
+    "Open flowers": {
+     "n": 432,
+     "first_median": 100,
+     "first_p25": 93,
+     "first_p75": 107,
+     "last_median": 114
+    },
+    "Flowers or flower buds": {
+     "n": 354,
+     "first_median": 84,
+     "first_p25": 74,
+     "first_p75": 97,
+     "last_median": 114
+    },
+    "Falling leaves": {
+     "n": 353,
+     "first_median": 274,
+     "first_p25": 255,
+     "first_p75": 290,
+     "last_median": 305
+    },
+    "Colored leaves": {
+     "n": 359,
+     "first_median": 256,
+     "first_p25": 223,
+     "first_p75": 275,
+     "last_median": 302
+    }
+   }
+  },
+  "Juniperus virginiana": {
+   "npn_id": 44,
+   "records": 196,
+   "phases": {}
+  },
+  "Pinus strobus": {
+   "npn_id": 53,
+   "records": 332,
+   "phases": {}
+  },
+  "Cornus florida": {
+   "npn_id": 12,
+   "records": 10169,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 944,
+     "first_median": 95,
+     "first_p25": 82,
+     "first_p75": 111,
+     "last_median": 108
+    },
+    "Leaves": {
+     "n": 754,
+     "first_median": 102,
+     "first_p25": 95,
+     "first_p75": 111,
+     "last_median": 273
+    },
+    "Open flowers": {
+     "n": 618,
+     "first_median": 106,
+     "first_p25": 97,
+     "first_p75": 115,
+     "last_median": 116
+    },
+    "Falling leaves": {
+     "n": 722,
+     "first_median": 271,
+     "first_p25": 249,
+     "first_p75": 292,
+     "last_median": 296
+    },
+    "Colored leaves": {
+     "n": 629,
+     "first_median": 247,
+     "first_p25": 209,
+     "first_p75": 269,
+     "last_median": 298
+    },
+    "Flowers or flower buds": {
+     "n": 827,
+     "first_median": 101,
+     "first_p25": 81,
+     "first_p75": 144,
+     "last_median": 115
+    }
+   }
+  },
+  "Carya tomentosa": {
+   "npn_id": 1177,
+   "records": 1135,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 128,
+     "first_median": 99,
+     "first_p25": 87,
+     "first_p75": 110,
+     "last_median": 112
+    },
+    "Falling leaves": {
+     "n": 102,
+     "first_median": 286,
+     "first_p25": 270,
+     "first_p75": 304,
+     "last_median": 318
+    },
+    "Leaves": {
+     "n": 109,
+     "first_median": 111,
+     "first_p25": 102,
+     "first_p75": 123,
+     "last_median": 300
+    },
+    "Colored leaves": {
+     "n": 118,
+     "first_median": 270,
+     "first_p25": 257,
+     "first_p75": 287,
+     "last_median": 306
+    },
+    "Flowers or flower buds": {
+     "n": 47,
+     "first_median": 116,
+     "first_p25": 103,
+     "first_p75": 129,
+     "last_median": 122
+    },
+    "Open flowers": {
+     "n": 43,
+     "first_median": 121,
+     "first_p25": 115,
+     "first_p75": 129,
+     "last_median": 124
+    }
+   }
+  },
+  "Quercus rubra": {
+   "npn_id": 102,
+   "records": 2967,
+   "phases": {
+    "Colored leaves": {
+     "n": 299,
+     "first_median": 279,
+     "first_p25": 256,
+     "first_p75": 290,
+     "last_median": 311
+    },
+    "Breaking leaf buds": {
+     "n": 318,
+     "first_median": 102,
+     "first_p25": 91,
+     "first_p75": 109,
+     "last_median": 109
+    },
+    "Falling leaves": {
+     "n": 291,
+     "first_median": 295,
+     "first_p25": 276,
+     "first_p75": 312,
+     "last_median": 311
+    },
+    "Leaves": {
+     "n": 296,
+     "first_median": 111,
+     "first_p25": 102,
+     "first_p75": 121,
+     "last_median": 257
+    },
+    "Flowers or flower buds": {
+     "n": 131,
+     "first_median": 105,
+     "first_p25": 93,
+     "first_p75": 116,
+     "last_median": 111
+    },
+    "Open flowers": {
+     "n": 73,
+     "first_median": 110,
+     "first_p25": 99,
+     "first_p75": 118,
+     "last_median": 115
+    }
+   }
+  },
+  "Carya glabra": {
+   "npn_id": 67,
+   "records": 123,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 11,
+     "first_median": 117,
+     "first_p25": 98,
+     "first_p75": 124,
+     "last_median": 117
+    },
+    "Falling leaves": {
+     "n": 10,
+     "first_median": 300,
+     "first_p25": 300,
+     "first_p75": 307,
+     "last_median": 314
+    },
+    "Leaves": {
+     "n": 15,
+     "first_median": 120,
+     "first_p25": 104,
+     "first_p75": 124,
+     "last_median": 286
+    },
+    "Colored leaves": {
+     "n": 6,
+     "first_median": 293,
+     "first_p25": 264,
+     "first_p75": 300,
+     "last_median": 314
+    },
+    "Flowers or flower buds": {
+     "n": 10,
+     "first_median": 131,
+     "first_p25": 131,
+     "first_p75": 131,
+     "last_median": 131
+    }
+   }
+  },
+  "Pinus rigida": {
+   "npn_id": 1687,
+   "records": 24,
+   "phases": {}
+  },
+  "Acer rubrum": {
+   "npn_id": 3,
+   "records": 12978,
+   "phases": {
+    "Open flowers": {
+     "n": 713,
+     "first_median": 80,
+     "first_p25": 69,
+     "first_p75": 92,
+     "last_median": 92
+    },
+    "Breaking leaf buds": {
+     "n": 1254,
+     "first_median": 97,
+     "first_p25": 86,
+     "first_p75": 107,
+     "last_median": 105
+    },
+    "Leaves": {
+     "n": 1130,
+     "first_median": 105,
+     "first_p25": 98,
+     "first_p75": 114,
+     "last_median": 270
+    },
+    "Falling leaves": {
+     "n": 1102,
+     "first_median": 282,
+     "first_p25": 264,
+     "first_p75": 298,
+     "last_median": 307
+    },
+    "Colored leaves": {
+     "n": 1019,
+     "first_median": 267,
+     "first_p25": 241,
+     "first_p75": 283,
+     "last_median": 307
+    },
+    "Flowers or flower buds": {
+     "n": 642,
+     "first_median": 79,
+     "first_p25": 64,
+     "first_p75": 96,
+     "last_median": 92
+    }
+   }
+  },
+  "Sassafras albidum": {
+   "npn_id": 1019,
+   "records": 770,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 104,
+     "first_median": 108,
+     "first_p25": 97,
+     "first_p75": 119,
+     "last_median": 115
+    },
+    "Falling leaves": {
+     "n": 76,
+     "first_median": 274,
+     "first_p25": 253,
+     "first_p75": 288,
+     "last_median": 312
+    },
+    "Leaves": {
+     "n": 78,
+     "first_median": 112,
+     "first_p25": 108,
+     "first_p75": 119,
+     "last_median": 301
+    },
+    "Colored leaves": {
+     "n": 77,
+     "first_median": 248,
+     "first_p25": 232,
+     "first_p75": 269,
+     "last_median": 310
+    },
+    "Flowers or flower buds": {
+     "n": 51,
+     "first_median": 94,
+     "first_p25": 81,
+     "first_p75": 108,
+     "last_median": 111
+    },
+    "Open flowers": {
+     "n": 66,
+     "first_median": 98,
+     "first_p25": 94,
+     "first_p75": 105,
+     "last_median": 112
+    }
+   }
+  },
+  "Quercus coccinea": {
+   "npn_id": 2044,
+   "records": 276,
+   "phases": {
+    "Open flowers": {
+     "n": 20,
+     "first_median": 112,
+     "first_p25": 109,
+     "first_p75": 119,
+     "last_median": 123
+    },
+    "Breaking leaf buds": {
+     "n": 28,
+     "first_median": 102,
+     "first_p25": 97,
+     "first_p75": 109,
+     "last_median": 112
+    },
+    "Leaves": {
+     "n": 26,
+     "first_median": 112,
+     "first_p25": 109,
+     "first_p75": 116,
+     "last_median": 292
+    },
+    "Colored leaves": {
+     "n": 32,
+     "first_median": 264,
+     "first_p25": 257,
+     "first_p75": 278,
+     "last_median": 321
+    },
+    "Falling leaves": {
+     "n": 43,
+     "first_median": 292,
+     "first_p25": 274,
+     "first_p75": 302,
+     "last_median": 316
+    }
+   }
+  },
+  "Carya ovata": {
+   "npn_id": 68,
+   "records": 211,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 20,
+     "first_median": 100,
+     "first_p25": 93,
+     "first_p75": 109,
+     "last_median": 106
+    },
+    "Falling leaves": {
+     "n": 13,
+     "first_median": 293,
+     "first_p25": 277,
+     "first_p75": 299,
+     "last_median": 300
+    },
+    "Leaves": {
+     "n": 17,
+     "first_median": 108,
+     "first_p25": 102,
+     "first_p75": 110,
+     "last_median": 276
+    },
+    "Colored leaves": {
+     "n": 11,
+     "first_median": 266,
+     "first_p25": 239,
+     "first_p75": 287,
+     "last_median": 296
+    },
+    "Flowers or flower buds": {
+     "n": 13,
+     "first_median": 113,
+     "first_p25": 110,
+     "first_p75": 122,
+     "last_median": 121
+    },
+    "Open flowers": {
+     "n": 7,
+     "first_median": 113,
+     "first_p25": 111,
+     "first_p75": 116,
+     "last_median": 121
+    }
+   }
+  },
+  "Acer saccharinum": {
+   "npn_id": 781,
+   "records": 864,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 70,
+     "first_median": 102,
+     "first_p25": 85,
+     "first_p75": 144,
+     "last_median": 112
+    },
+    "Leaves": {
+     "n": 60,
+     "first_median": 111,
+     "first_p25": 101,
+     "first_p75": 266,
+     "last_median": 294
+    },
+    "Open flowers": {
+     "n": 40,
+     "first_median": 76,
+     "first_p25": 70,
+     "first_p75": 100,
+     "last_median": 98
+    },
+    "Colored leaves": {
+     "n": 84,
+     "first_median": 272,
+     "first_p25": 259,
+     "first_p75": 282,
+     "last_median": 304
+    },
+    "Falling leaves": {
+     "n": 78,
+     "first_median": 276,
+     "first_p25": 264,
+     "first_p75": 289,
+     "last_median": 306
+    },
+    "Flowers or flower buds": {
+     "n": 45,
+     "first_median": 95,
+     "first_p25": 71,
+     "first_p75": 117,
+     "last_median": 100
+    }
+   }
+  },
+  "Acer saccharum": {
+   "npn_id": 61,
+   "records": 2793,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 231,
+     "first_median": 99,
+     "first_p25": 86,
+     "first_p75": 110,
+     "last_median": 106
+    },
+    "Falling leaves": {
+     "n": 259,
+     "first_median": 284,
+     "first_p25": 267,
+     "first_p75": 300,
+     "last_median": 305
+    },
+    "Leaves": {
+     "n": 234,
+     "first_median": 107,
+     "first_p25": 96,
+     "first_p75": 236,
+     "last_median": 262
+    },
+    "Colored leaves": {
+     "n": 223,
+     "first_median": 274,
+     "first_p25": 259,
+     "first_p75": 288,
+     "last_median": 305
+    },
+    "Flowers or flower buds": {
+     "n": 128,
+     "first_median": 100,
+     "first_p25": 89,
+     "first_p75": 119,
+     "last_median": 107
+    },
+    "Open flowers": {
+     "n": 74,
+     "first_median": 101,
+     "first_p25": 94,
+     "first_p75": 113,
+     "last_median": 106
+    }
+   }
+  },
+  "Liriodendron tulipifera": {
+   "npn_id": 82,
+   "records": 8217,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 1009,
+     "first_median": 93,
+     "first_p25": 82,
+     "first_p75": 106,
+     "last_median": 108
+    },
+    "Leaves": {
+     "n": 771,
+     "first_median": 101,
+     "first_p25": 94,
+     "first_p75": 108,
+     "last_median": 308
+    },
+    "Flowers or flower buds": {
+     "n": 343,
+     "first_median": 122,
+     "first_p25": 101,
+     "first_p75": 134,
+     "last_median": 128
+    },
+    "Open flowers": {
+     "n": 551,
+     "first_median": 131,
+     "first_p25": 124,
+     "first_p75": 141,
+     "last_median": 146
+    },
+    "Falling leaves": {
+     "n": 975,
+     "first_median": 245,
+     "first_p25": 233,
+     "first_p75": 261,
+     "last_median": 307
+    },
+    "Colored leaves": {
+     "n": 829,
+     "first_median": 234,
+     "first_p25": 221,
+     "first_p75": 248,
+     "last_median": 312
+    }
+   }
+  },
+  "Pinus virginiana": {
+   "npn_id": 2029,
+   "records": 169,
+   "phases": {}
+  },
+  "Fraxinus americana": {
+   "npn_id": 74,
+   "records": 171,
+   "phases": {
+    "Leaves": {
+     "n": 15,
+     "first_median": 110,
+     "first_p25": 100,
+     "first_p75": 120,
+     "last_median": 248
+    },
+    "Falling leaves": {
+     "n": 20,
+     "first_median": 272,
+     "first_p25": 261,
+     "first_p75": 283,
+     "last_median": 294
+    },
+    "Colored leaves": {
+     "n": 17,
+     "first_median": 275,
+     "first_p25": 269,
+     "first_p75": 281,
+     "last_median": 293
+    },
+    "Breaking leaf buds": {
+     "n": 15,
+     "first_median": 97,
+     "first_p25": 83,
+     "first_p75": 109,
+     "last_median": 110
+    },
+    "Flowers or flower buds": {
+     "n": 18,
+     "first_median": 106,
+     "first_p25": 96,
+     "first_p75": 120,
+     "last_median": 113
+    },
+    "Open flowers": {
+     "n": 12,
+     "first_median": 104,
+     "first_p25": 100,
+     "first_p75": 112,
+     "last_median": 109
+    }
+   }
+  },
+  "Quercus alba": {
+   "npn_id": 100,
+   "records": 4355,
+   "phases": {
+    "Breaking leaf buds": {
+     "n": 414,
+     "first_median": 104,
+     "first_p25": 94,
+     "first_p75": 111,
+     "last_median": 114
+    },
+    "Falling leaves": {
+     "n": 546,
+     "first_median": 282,
+     "first_p25": 262,
+     "first_p75": 298,
+     "last_median": 291
+    },
+    "Leaves": {
+     "n": 444,
+     "first_median": 111,
+     "first_p25": 104,
+     "first_p75": 121,
+     "last_median": 254
+    },
+    "Flowers or flower buds": {
+     "n": 247,
+     "first_median": 103,
+     "first_p25": 92,
+     "first_p75": 113,
+     "last_median": 110
+    },
+    "Colored leaves": {
+     "n": 442,
+     "first_median": 264,
+     "first_p25": 243,
+     "first_p75": 278,
+     "last_median": 310
+    },
+    "Open flowers": {
+     "n": 175,
+     "first_median": 110,
+     "first_p25": 105,
+     "first_p75": 116,
+     "last_median": 116
+    }
+   }
+  }
+ }
+}

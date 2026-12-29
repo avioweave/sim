@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AvioWeave Multi Panel demo</title>
+<link rel="stylesheet" href="demo/style.css">
+</head>
+<body>
+<header>
+  <h1>AvioWeave Multi Panel <small>demo</small></h1>
+  <p>A tiny pretend autopilot, set from a USB multi panel (USB 06A3:0D06, works with the Logitech G Flight Multi
+     Panel). The panel only reports its switches and shows the digits and lights this page sends; the autopilot lives
+     in the page. Turn the selector to ALT, VS, IAS, HDG or CRS, turn the knob to change that value, and press the
+     buttons to switch their lights.</p>
+</header>
+
+<main>
+  <p id="readout" class="readout"></p>
+
+  <section id="connectBox" hidden>
+    <button type="button" id="connect">Connect panel</button>
+    <button type="button" id="forgetAll" title="Disconnect every panel and make the browser forget them">Forget all panels</button>
+    <span class="hint">Pick the panel in the browser's window. Two panels? Click Connect once per panel; Identify shows which is which.</span>
+  </section>
+  <p id="noHid" hidden>This browser can't talk to USB HID devices, so only the pretend panel below works. To use a
+    real panel, open this page in <b>Chrome</b> or <b>Edge</b> on a computer (over https or localhost).</p>
+
+  <section id="panelList"></section>
+
+  <section id="previewBox" class="card">
+    <h3>Pretend panel <small>(click it: selector labels, knob halves, buttons, switch, lever, trim wheel)</small></h3>
+    <canvas id="preview" width="900" height="320"></canvas>
+  </section>
+
+  <section>
+    <h3>Switch and knob log</h3>
+    <ul id="log" class="log"></ul>
+  </section>
+</main>
+<script type="module" src="demo/main.js"></script>
+</body>
+</html>

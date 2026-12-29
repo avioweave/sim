@@ -1,0 +1,18 @@
+{
+ "about": "Water towers / storage tanks from OpenStreetMap (sources/osm-structures) as read from USGS 3DEP lidar (VA_NShenandoah_1_2020 EPT on AWS, public domain) height profiles (tools/landmarks/tank_profiles.py; numbers in sources/osm-structures/tanks-lidar.json). kind: legs = small elevated tank on 4 legs, multi = large elevated tank on 6 legs, pedestal = tank on a single column, ground = standpipe / reservoir on the ground. h = top above ground (m), r = tank radius (m), b = tank bottom (elevated kinds), de/dn = metres from the OSM position to the lidar tank centre. 'why' is the profile evidence.",
+ "tanks": {
+  "n6789370026": {"kind": "multi", "h": 43.8, "r": 6.5, "b": 34.0, "de": -0.2, "dn": 1.8, "why": "tank rings 34-41 m (R 6-7), roof to 43.8; sparse rings at 12-14 and 22-24 m between legs (struts), ground under the tank"},
+  "n6789370028": {"kind": "ground", "h": 25.8, "r": 10.5, "de": 2.6, "dn": -4.0, "why": "wide top 20-26 m (R 7-10.5), no returns 4-20 m (vertical wall or a column: could also be a pedestal tank; uncertain)"},
+  "n8247918026": {"kind": "legs", "h": 31.9, "r": 3.7, "b": 26.0, "de": -5.3, "dn": 0.1, "why": "tank 26-30 m (R 3.4-3.9), cone to 31.9; ring at 14-16 m (R 3.6), ground returns under the tank"},
+  "n13986292382": {"kind": "ground", "h": 18.1, "r": 10.0, "why": "1,318 returns in one flat disc at 16-18 m, nothing below (vertical wall)"},
+  "n1055901666": {"kind": "pedestal", "h": 54.7, "r": 9.4, "b": 42.0, "de": 2.4, "dn": 1.2, "why": "bowl 42-52 m (R 11.5 -> 4.8), antenna mast to 54.7 m; no returns 6-42 m (single column, no legs)"},
+  "w1287763101": {"kind": "ground", "h": 3.5, "r": 4.0, "why": "low structure 0-4 m (R 3-4) under trees"},
+  "w1165862846": {"kind": "ground", "h": 8.0, "r": 2.5, "why": "returns 0-8 m within R 3.3 (top band 6-8 m, R 1.9); higher returns are trees"},
+  "w827375978": {"kind": "ground", "h": 6.0, "r": 7.0, "why": "574 returns in a disc at 4-6 m (OSM footprint R 7.2); higher returns are trees off-centre"},
+  "w827375979": {"kind": "ground", "h": 5.5, "r": 8.0, "why": "870 returns in a disc at 4-6 m (OSM footprint R 8.5)"},
+  "w1315224003": {"kind": "ground", "h": 19.7, "r": 14.5, "why": "wall rings R 14.5 at 8-18 m and a 5,019-return roof at 18-20 m"},
+  "w306850945": {"kind": "ground", "h": 6.5, "r": 5.0, "why": "tagged water_tower, but the lidar shows only a ~6 m structure (disc at 4-6 m, R 4.5); taller returns are a tree off-centre"},
+  "w1389669116": {"kind": "ground", "h": 18.0, "r": 9.0, "why": "wall ring R 8.9 at 14-16 m, roof at 16-18 m"},
+  "w1212053688": {"kind": "legs", "h": 45.6, "r": 4.0, "b": 36.0, "de": 0.2, "dn": -0.5, "why": "tank 36-44 m (R 3.3-4), roof to 45.6; rings at 12-14 and 24-26 m (struts)"}
+ }
+}

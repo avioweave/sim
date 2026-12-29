@@ -1,0 +1,514 @@
+{
+ "format": "county-sim/trees-fia@1",
+ "source": "USDA Forest Service FIA DataMart CSV (VA_PLOT, VA_COND, VA_TREE), Warren + 6 neighbouring counties, inventory years >= 2010, live trees >= 1 in. DBH, forested conditions; basal-area weights",
+ "license": "Public domain (USDA Forest Service)",
+ "url": "https://apps.fs.usda.gov/fia/datamart/",
+ "basal_area_mapped_share": 0.923,
+ "top_unmapped_spcd": [
+  [
+   131,
+   0.0182
+  ],
+  [
+   341,
+   0.011
+  ],
+  [
+   951,
+   0.0081
+  ],
+  [
+   462,
+   0.0041
+  ],
+  [
+   812,
+   0.004
+  ],
+  [
+   830,
+   0.0038
+  ],
+  [
+   701,
+   0.003
+  ],
+  [
+   835,
+   0.0026
+  ],
+  [
+   831,
+   0.0023
+  ],
+  [
+   825,
+   0.0022
+  ],
+  [
+   972,
+   0.002
+  ],
+  [
+   315,
+   0.002
+  ]
+ ],
+ "strata": {
+  "*/*/hard": {
+   "plots": 541,
+   "ba_ft2_per_ac_sum": 46807.4,
+   "w": {
+    "chestnut_oak": 0.2499,
+    "tulip_poplar": 0.1367,
+    "white_oak": 0.11,
+    "red_maple": 0.0751,
+    "red_oak": 0.0749,
+    "black_oak": 0.0523,
+    "blackgum": 0.0488,
+    "pignut": 0.0454,
+    "scarlet_oak": 0.0366,
+    "white_ash": 0.026,
+    "mockernut": 0.0253,
+    "black_cherry": 0.0241,
+    "sweet_birch": 0.0208,
+    "black_walnut": 0.0183,
+    "black_locust": 0.0106,
+    "sycamore": 0.0102,
+    "sassafras": 0.0091,
+    "boxelder": 0.0064,
+    "beech": 0.0061,
+    "redbud": 0.005,
+    "shagbark": 0.0032,
+    "dogwood": 0.0029,
+    "sugar_maple": 0.0022
+   }
+  },
+  "*/*/soft": {
+   "plots": 240,
+   "ba_ft2_per_ac_sum": 4100.0,
+   "w": {
+    "white_pine": 0.3904,
+    "virginia_pine": 0.3192,
+    "red_cedar": 0.2178,
+    "pitch_pine": 0.0623,
+    "hemlock": 0.0103
+   }
+  },
+  "*/mesic/hard": {
+   "plots": 411,
+   "ba_ft2_per_ac_sum": 33749.5,
+   "w": {
+    "tulip_poplar": 0.1807,
+    "chestnut_oak": 0.1478,
+    "white_oak": 0.1404,
+    "red_maple": 0.0824,
+    "red_oak": 0.0731,
+    "black_oak": 0.0628,
+    "pignut": 0.0515,
+    "blackgum": 0.0328,
+    "white_ash": 0.0324,
+    "black_cherry": 0.0307,
+    "scarlet_oak": 0.0305,
+    "mockernut": 0.0276,
+    "black_walnut": 0.0236,
+    "sweet_birch": 0.0191,
+    "sycamore": 0.0142,
+    "black_locust": 0.0112,
+    "boxelder": 0.0088,
+    "beech": 0.0084,
+    "sassafras": 0.0073,
+    "redbud": 0.0066,
+    "dogwood": 0.004,
+    "shagbark": 0.0035
+   }
+  },
+  "*/mesic/soft": {
+   "plots": 171,
+   "ba_ft2_per_ac_sum": 3450.0,
+   "w": {
+    "white_pine": 0.3894,
+    "virginia_pine": 0.3217,
+    "red_cedar": 0.2564,
+    "pitch_pine": 0.0227,
+    "hemlock": 0.0098
+   }
+  },
+  "*/xeric/hard": {
+   "plots": 133,
+   "ba_ft2_per_ac_sum": 13057.9,
+   "w": {
+    "chestnut_oak": 0.5141,
+    "blackgum": 0.0903,
+    "red_oak": 0.0796,
+    "red_maple": 0.0561,
+    "scarlet_oak": 0.0526,
+    "white_oak": 0.0314,
+    "pignut": 0.0296,
+    "sweet_birch": 0.0253,
+    "black_oak": 0.0252,
+    "tulip_poplar": 0.0229,
+    "mockernut": 0.0195,
+    "sassafras": 0.0136,
+    "black_locust": 0.0093,
+    "white_ash": 0.0092,
+    "black_cherry": 0.0071,
+    "sugar_maple": 0.0057,
+    "black_walnut": 0.0049,
+    "shagbark": 0.0023
+   }
+  },
+  "*/xeric/soft": {
+   "plots": 69,
+   "ba_ft2_per_ac_sum": 650.0,
+   "w": {
+    "white_pine": 0.3958,
+    "virginia_pine": 0.3058,
+    "pitch_pine": 0.2725,
+    "red_cedar": 0.013,
+    "hemlock": 0.0129
+   }
+  },
+  "high/*/hard": {
+   "plots": 56,
+   "ba_ft2_per_ac_sum": 5723.2,
+   "w": {
+    "chestnut_oak": 0.3124,
+    "red_oak": 0.159,
+    "tulip_poplar": 0.1051,
+    "sweet_birch": 0.0859,
+    "blackgum": 0.0655,
+    "black_cherry": 0.0531,
+    "red_maple": 0.0389,
+    "pignut": 0.0388,
+    "white_ash": 0.0283,
+    "scarlet_oak": 0.0229,
+    "black_locust": 0.0197,
+    "sassafras": 0.0194,
+    "white_oak": 0.0146,
+    "mockernut": 0.0137,
+    "sugar_maple": 0.0129,
+    "black_oak": 0.0075,
+    "shagbark": 0.0022
+   }
+  },
+  "high/*/soft": {
+   "plots": 14,
+   "ba_ft2_per_ac_sum": 129.0,
+   "w": {
+    "white_pine": 0.6458,
+    "pitch_pine": 0.2914,
+    "virginia_pine": 0.0628
+   }
+  },
+  "high/mesic/hard": {
+   "plots": 23,
+   "ba_ft2_per_ac_sum": 2705.2,
+   "w": {
+    "tulip_poplar": 0.1869,
+    "red_oak": 0.1539,
+    "chestnut_oak": 0.1432,
+    "sweet_birch": 0.1282,
+    "black_cherry": 0.1087,
+    "white_ash": 0.0511,
+    "scarlet_oak": 0.0359,
+    "red_maple": 0.0323,
+    "blackgum": 0.0294,
+    "pignut": 0.0269,
+    "mockernut": 0.0266,
+    "white_oak": 0.022,
+    "black_locust": 0.021,
+    "sassafras": 0.0167,
+    "black_oak": 0.0122,
+    "sugar_maple": 0.005
+   }
+  },
+  "high/mesic/soft": {
+   "plots": 4,
+   "ba_ft2_per_ac_sum": 7.5,
+   "w": {
+    "white_pine": 0.7526,
+    "virginia_pine": 0.2474
+   }
+  },
+  "high/xeric/hard": {
+   "plots": 33,
+   "ba_ft2_per_ac_sum": 3018.0,
+   "w": {
+    "chestnut_oak": 0.464,
+    "red_oak": 0.1636,
+    "blackgum": 0.0979,
+    "pignut": 0.0495,
+    "sweet_birch": 0.048,
+    "red_maple": 0.0448,
+    "tulip_poplar": 0.0317,
+    "sassafras": 0.0218,
+    "sugar_maple": 0.02,
+    "black_locust": 0.0186,
+    "scarlet_oak": 0.0113,
+    "white_oak": 0.008,
+    "white_ash": 0.0079,
+    "shagbark": 0.0042,
+    "black_oak": 0.0034,
+    "black_cherry": 0.0033,
+    "mockernut": 0.0022
+   }
+  },
+  "high/xeric/soft": {
+   "plots": 10,
+   "ba_ft2_per_ac_sum": 121.5,
+   "w": {
+    "white_pine": 0.6392,
+    "pitch_pine": 0.3093,
+    "virginia_pine": 0.0515
+   }
+  },
+  "low/*/hard": {
+   "plots": 286,
+   "ba_ft2_per_ac_sum": 21198.7,
+   "w": {
+    "tulip_poplar": 0.1934,
+    "white_oak": 0.1588,
+    "chestnut_oak": 0.1471,
+    "red_maple": 0.0792,
+    "black_oak": 0.0742,
+    "pignut": 0.0532,
+    "blackgum": 0.0377,
+    "scarlet_oak": 0.0371,
+    "red_oak": 0.0366,
+    "white_ash": 0.0311,
+    "black_walnut": 0.0302,
+    "black_cherry": 0.0297,
+    "mockernut": 0.0275,
+    "beech": 0.013,
+    "sweet_birch": 0.0096,
+    "black_locust": 0.0089,
+    "redbud": 0.0078,
+    "boxelder": 0.0076,
+    "sassafras": 0.0072,
+    "shagbark": 0.0046,
+    "dogwood": 0.0042
+   }
+  },
+  "low/*/soft": {
+   "plots": 127,
+   "ba_ft2_per_ac_sum": 2802.2,
+   "w": {
+    "virginia_pine": 0.3507,
+    "white_pine": 0.3391,
+    "red_cedar": 0.2926,
+    "pitch_pine": 0.0129,
+    "hemlock": 0.0048
+   }
+  },
+  "low/mesic/hard": {
+   "plots": 259,
+   "ba_ft2_per_ac_sum": 18896.5,
+   "w": {
+    "tulip_poplar": 0.2169,
+    "white_oak": 0.1667,
+    "chestnut_oak": 0.1135,
+    "red_maple": 0.0856,
+    "black_oak": 0.0776,
+    "pignut": 0.0577,
+    "red_oak": 0.0345,
+    "white_ash": 0.0337,
+    "black_walnut": 0.0335,
+    "black_cherry": 0.0316,
+    "scarlet_oak": 0.0302,
+    "mockernut": 0.0298,
+    "blackgum": 0.0226,
+    "beech": 0.0146,
+    "black_locust": 0.0088,
+    "redbud": 0.0087,
+    "sweet_birch": 0.0083,
+    "boxelder": 0.0082,
+    "sassafras": 0.006,
+    "shagbark": 0.0052,
+    "dogwood": 0.0047
+   }
+  },
+  "low/mesic/soft": {
+   "plots": 115,
+   "ba_ft2_per_ac_sum": 2715.1,
+   "w": {
+    "white_pine": 0.35,
+    "virginia_pine": 0.3405,
+    "red_cedar": 0.302,
+    "hemlock": 0.0049,
+    "pitch_pine": 0.0026
+   }
+  },
+  "low/xeric/hard": {
+   "plots": 27,
+   "ba_ft2_per_ac_sum": 2302.1,
+   "w": {
+    "chestnut_oak": 0.4227,
+    "blackgum": 0.1612,
+    "scarlet_oak": 0.0938,
+    "white_oak": 0.0934,
+    "red_oak": 0.0542,
+    "black_oak": 0.0456,
+    "red_maple": 0.0269,
+    "sweet_birch": 0.0203,
+    "sassafras": 0.0169,
+    "pignut": 0.0163,
+    "black_cherry": 0.0142,
+    "black_locust": 0.0097,
+    "white_ash": 0.0094,
+    "mockernut": 0.009,
+    "black_walnut": 0.0029,
+    "boxelder": 0.0027
+   }
+  },
+  "low/xeric/soft": {
+   "plots": 12,
+   "ba_ft2_per_ac_sum": 87.1,
+   "w": {
+    "virginia_pine": 0.6669,
+    "pitch_pine": 0.3331
+   }
+  },
+  "mid/*/hard": {
+   "plots": 199,
+   "ba_ft2_per_ac_sum": 19885.5,
+   "w": {
+    "chestnut_oak": 0.3416,
+    "red_oak": 0.0915,
+    "white_oak": 0.0854,
+    "tulip_poplar": 0.0853,
+    "red_maple": 0.0811,
+    "blackgum": 0.056,
+    "black_oak": 0.0419,
+    "scarlet_oak": 0.04,
+    "pignut": 0.039,
+    "mockernut": 0.0263,
+    "sycamore": 0.0231,
+    "white_ash": 0.0199,
+    "sweet_birch": 0.0141,
+    "black_walnut": 0.011,
+    "black_locust": 0.0099,
+    "black_cherry": 0.0097,
+    "sassafras": 0.0082,
+    "boxelder": 0.0071,
+    "redbud": 0.0034,
+    "dogwood": 0.0024
+   }
+  },
+  "mid/*/soft": {
+   "plots": 99,
+   "ba_ft2_per_ac_sum": 1168.8,
+   "w": {
+    "white_pine": 0.4851,
+    "virginia_pine": 0.2719,
+    "pitch_pine": 0.1557,
+    "red_cedar": 0.0626,
+    "hemlock": 0.0247
+   }
+  },
+  "mid/mesic/hard": {
+   "plots": 129,
+   "ba_ft2_per_ac_sum": 12147.7,
+   "w": {
+    "chestnut_oak": 0.2021,
+    "white_oak": 0.1258,
+    "tulip_poplar": 0.1229,
+    "red_oak": 0.1151,
+    "red_maple": 0.0887,
+    "black_oak": 0.0509,
+    "blackgum": 0.0494,
+    "pignut": 0.0474,
+    "sycamore": 0.0377,
+    "scarlet_oak": 0.0296,
+    "white_ash": 0.0263,
+    "mockernut": 0.0243,
+    "black_walnut": 0.0133,
+    "black_locust": 0.0127,
+    "black_cherry": 0.0118,
+    "sweet_birch": 0.0116,
+    "boxelder": 0.0116,
+    "sassafras": 0.0074,
+    "redbud": 0.0049,
+    "dogwood": 0.0038
+   }
+  },
+  "mid/mesic/soft": {
+   "plots": 52,
+   "ba_ft2_per_ac_sum": 727.5,
+   "w": {
+    "white_pine": 0.5326,
+    "virginia_pine": 0.2522,
+    "pitch_pine": 0.0982,
+    "red_cedar": 0.0889,
+    "hemlock": 0.0282
+   }
+  },
+  "mid/xeric/hard": {
+   "plots": 73,
+   "ba_ft2_per_ac_sum": 7737.8,
+   "w": {
+    "chestnut_oak": 0.5608,
+    "red_maple": 0.0692,
+    "blackgum": 0.0663,
+    "scarlet_oak": 0.0564,
+    "red_oak": 0.0544,
+    "mockernut": 0.0293,
+    "black_oak": 0.0276,
+    "tulip_poplar": 0.0263,
+    "pignut": 0.0258,
+    "white_oak": 0.022,
+    "sweet_birch": 0.018,
+    "white_ash": 0.0097,
+    "sassafras": 0.0095,
+    "black_walnut": 0.0074,
+    "black_cherry": 0.0065,
+    "black_locust": 0.0055,
+    "shagbark": 0.0022
+   }
+  },
+  "mid/xeric/soft": {
+   "plots": 47,
+   "ba_ft2_per_ac_sum": 441.3,
+   "w": {
+    "white_pine": 0.4069,
+    "virginia_pine": 0.3046,
+    "pitch_pine": 0.2504,
+    "red_cedar": 0.0192,
+    "hemlock": 0.0189
+   }
+  },
+  "warren/*/hard": {
+   "plots": 56,
+   "ba_ft2_per_ac_sum": 4660.6,
+   "w": {
+    "chestnut_oak": 0.2117,
+    "white_oak": 0.1656,
+    "tulip_poplar": 0.1008,
+    "red_oak": 0.0661,
+    "sycamore": 0.0642,
+    "black_oak": 0.0637,
+    "white_ash": 0.0606,
+    "pignut": 0.0441,
+    "scarlet_oak": 0.0439,
+    "blackgum": 0.0329,
+    "boxelder": 0.0301,
+    "black_walnut": 0.0241,
+    "red_maple": 0.0214,
+    "black_locust": 0.0177,
+    "mockernut": 0.0167,
+    "sassafras": 0.0122,
+    "black_cherry": 0.0104,
+    "redbud": 0.0101
+   }
+  },
+  "warren/*/soft": {
+   "plots": 18,
+   "ba_ft2_per_ac_sum": 233.5,
+   "w": {
+    "white_pine": 0.4006,
+    "red_cedar": 0.3775,
+    "virginia_pine": 0.2219
+   }
+  }
+ }
+}

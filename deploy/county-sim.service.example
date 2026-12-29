@@ -1,0 +1,21 @@
+# systemd user unit (copy to ~/.config/systemd/user/ and adjust paths). Real values live in the EnvironmentFile,
+# which is not committed.
+[Unit]
+Description=Warren County Drive & Fly (county-sim) tile + static server
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/path/to/county-sim
+EnvironmentFile=%h/.config/county-sim/county-sim.env
+ExecStart=/usr/bin/python3 %h/path/to/county-sim/server/server.py
+Restart=always
+RestartSec=3
+MemoryMax=768M
+MemorySwapMax=128M
+# the server logs nothing per request; keep stdout off the journal anyway (bounded disk)
+StandardOutput=null
+StandardError=journal
+
+[Install]
+WantedBy=default.target

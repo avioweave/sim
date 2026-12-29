@@ -1,0 +1,12 @@
+.env
+*.env
+data/
+__pycache__/
+*.pyc
+node_modules/
+smoke-shots/
+frames/
+*.mp4
+*.log
+inputs/
+.venv/

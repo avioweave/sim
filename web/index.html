@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Warren County Drive &amp; Fly</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230d1116%22/%3E%3Cpath d=%22M6 46 L22 24 L32 36 L42 20 L58 46 Z%22 fill=%22%237cc4ff%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="view" aria-label="3D view of Warren County, Virginia"></canvas>
+
+<div id="hud" class="hud">
+  <div id="hudTL" class="glass">
+    <div id="place">Warren County, Virginia</div>
+    <div class="sub"><span id="elev"></span> · <span id="coords"></span> <button id="bCopyPos" class="copyPos" title="Copy this location to the clipboard (Y)">Copy</button></div>
+  </div>
+  <div id="hudTR">
+    <button id="bVehicles" title="Pick a vehicle">Vehicles</button>
+    <button id="bPlaces" title="Go to a place">Places</button>
+    <button id="bCam" title="Chase or cockpit camera (C)">Camera</button>
+    <button id="bReset" title="Respawn">Respawn</button>
+    <button id="bSnow" title="Snow: off / falling / falling + snow on the ground (K)">Snow</button>
+    <button id="bFog" title="Fog: off / light / thick (J)">Fog</button>
+    <button id="bSettings" title="Settings">Settings</button>
+    <button id="bCredits" title="Data sources and licenses">Credits</button>
+    <button id="bHelp" title="Controls">Help</button>
+    <button id="bDebug" title="FPS and tile counts (`)">Debug</button>
+  </div>
+  <div id="hudBL" class="glass">
+    <div id="vehName">Pick a vehicle</div>
+    <div><span id="speed">0</span> <span id="kmh">mph</span></div>
+    <div id="vehLine" class="sub"></div>
+  </div>
+  <canvas id="sbGauges" aria-label="Steamboat gauges: telegraph, steam pressure, boiler water, wood, speed, compass"></canvas>
+  <canvas id="sixpack" aria-label="Flight instruments: airspeed, attitude, altimeter, turn coordinator, heading, vertical speed"></canvas>
+  <canvas id="minimap" width="220" height="220" aria-label="Minimap (aerial imagery, north up)"></canvas>
+  <div id="toast" hidden></div>
+  <div id="tourTitle" hidden></div>
+  <div id="debug" class="glass" hidden><pre></pre></div>
+  <div id="stickL" class="stick"><div class="knob"></div><span>drive</span></div>
+  <div id="stickR" class="stick"><div class="knob"></div><span>throttle / yaw</span></div>
+</div>
+
+<section id="landing" class="panel landing">
+  <h1>Warren County <span>Drive &amp; Fly</span></h1>
+  <p class="lede">All of Warren County, Virginia in 3D, built only from public data: USGS elevation, VGIN aerial imagery and buildings, county roads and rail, NHD rivers, and OpenStreetMap. Tiles stream in around you as you go.</p>
+  <div id="picker" class="picker"></div>
+  <h2>Scripted tours</h2>
+  <div id="tours" class="tours"></div>
+  <p class="fine"><a href="videos/">Demo videos</a> · Data credits are in Credits.</p>
+</section>
+
+<section id="places" class="panel" hidden>
+  <button class="close" aria-label="Close">×</button>
+  <h2>Go to a place</h2>
+  <div id="placesList" class="list"></div>
+</section>
+
+<section id="settings" class="panel" hidden>
+  <button class="close" aria-label="Close">×</button>
+  <h2>Settings</h2>
+  <form id="settingsForm" onsubmit="return false">
+    <label>Detail <select name="detail"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+    <label>View distance <input type="range" name="view" min="10" max="90" step="5"> <output id="viewOut"></output></label>
+    <label>Vertical exaggeration <input type="range" name="exag" min="1" max="3" step="0.1"> <output id="exagOut"></output></label>
+    <label>Time of day (sun) <input type="range" name="tod" min="6.5" max="19" step="0.25"> <output id="todOut"></output></label>
+    <label><input type="checkbox" name="fog"> Haze / fog</label>
+    <label><input type="checkbox" name="snap"> Car: snap-to-road assist (T)</label>
+    <label><input type="checkbox" name="labels"> Place labels</label>
+    <label><input type="checkbox" name="minimap"> Minimap (M)</label>
+    <label><input type="checkbox" name="night"> Night: street lamps, signals, aviation lights, lit windows (N)</label>
+    <label><input type="checkbox" name="objects"> 3D objects: poles, wires, signs, signals, towers</label>
+    <label><input type="checkbox" name="inferredStops"> Inferred stop signs at untagged junctions (guessed positions)</label>
+    <label><input type="checkbox" name="inferredWires"> Inferred wire connections (guessed)</label>
+    <label><input type="checkbox" name="tint"> Debug: tint inferred objects magenta</label>
+    <fieldset id="santaSound"><legend>Santa mode sound</legend>
+      <label><input type="checkbox" id="ssMusic"> Christmas music (M)</label>
+      <label><input type="checkbox" id="ssVoice"> Santa's voice (V)</label>
+      <label><input type="checkbox" id="ssBells"> Sleigh bells (B)</label>
+      <label>Volume <input type="range" id="ssVol" min="0" max="1" step="0.05"></label>
+    </fieldset>
+    <label>Trees <select name="trees"><option value="simple">Simple (cones and blobs, fastest)</option><option value="procedural">Procedural native trees (branches near, leaf cards and impostors far)</option></select> <small>(URL ?trees=procedural)</small></label>
+    <label>Tree season date <input type="date" name="treeDate"> <small>(empty = today; URL ?date=YYYY-MM-DD)</small></label>
+    <label><input type="checkbox" name="treeSnow"> Snow on trees and branches</label>
+    <label><input type="checkbox" name="holidayLights"> Holiday lights on conifers near homes (Nov 22 – Jan 6, glow at night)</label>
+    <label><input type="checkbox" name="invertOrbit"> Free view: invert turning (right-drag / Shift-drag)</label>
+    <label>Free view two-finger swipe / scroll wheel <select name="scroll"><option value="auto">Automatic: trackpad swipe pans, mouse wheel zooms</option><option value="pan">Always pans</option><option value="zoom">Always zooms</option></select></label>
+    <label>Touch controls <select name="touch"><option value="auto">Automatic</option><option value="on">On</option><option value="off">Off</option></select></label>
+  </form>
+</section>
+
+<section id="credits" class="panel" hidden>
+  <button class="close" aria-label="Close">×</button>
+  <h2>Credits: public data only</h2>
+  <p>Building heights downtown come from 2020 USGS lidar; elsewhere from Overture Maps (Microsoft ML Buildings estimates) where a footprint matches, otherwise estimates from the footprint size. Traffic signal timing is <b>guessed</b> (fixed 90 s cycle); stop signs at untagged junctions and supports at untagged power-line vertices are <b>inferred</b> by rules (Settings: tint them magenta). Trees follow the NLCD tree canopy cover (USFS, 30 m) and OpenStreetMap mapped trees; species are drawn from Forest Inventory and Analysis plots by terrain, river corridors and yards, and each tree is generated procedurally, so species, heights and positions are modelled, not measured. Not survey-grade.</p>
+  <ul id="creditsList"></ul>
+  <p class="fine" id="santaCredits"><b>Santa mode (Christmas):</b> the traditional Santa and reindeer only. Music: the public-domain tunes "Jingle Bells" (1857), "We Wish You a Merry Christmas", "Deck the Halls", "O Christmas Tree" and "God Rest Ye Merry Gentlemen", arranged procedurally in-house and played by a browser synthesizer (no recordings). Santa's voice: real recordings released as CC0 (public domain) on Freesound by metaepitome and Cloud-10 (sounds 331333 and 536245). Sleigh bells synthesized. County outline for delivery targets: 2020 Census TIGER/Line voting districts (US Census Bureau, public domain). Delivery houses are anonymous building footprints labelled only "Nice house #N".</p>
+</section>
+
+<section id="help" class="panel" hidden>
+  <button class="close" aria-label="Close">×</button>
+  <h2>Controls</h2>
+  <table>
+    <tr><th>Free view</th><td>Drag (click and hold) or two-finger swipe pans: the ground follows your finger. Pinch, Ctrl + swipe or a mouse wheel zooms toward the pointer. Right-drag, two-finger-click drag, or Shift / Ctrl / Option + drag turns and tilts. W/A/S/D or arrows pan, Q/E turn, R/F or + / − zoom. Settings: invert turning, or make the swipe zoom instead of pan.</td></tr>
+    <tr><th>All</th><td>Drag to orbit the camera, wheel, pinch or two-finger swipe to zoom, C chase/cockpit, H hide HUD, K snow (off / falling / + ground), J fog (off / light / thick), M minimap, N night, Y (or the Copy button by the coordinates) copies your location, ` debug, Esc close panels</td></tr>
+    <tr><th>Car</th><td>W/S or ↑/↓ gas and brake/reverse, A/D or ←/→ steer, Space handbrake, T road assist, U high/low beams (lights come on by themselves at night and in fog or snow)</td></tr>
+    <tr><th>Airplane</th><td>Shift/Ctrl (or R/F) throttle up/down, S/↓ pull up, W/↑ push down, A/D roll, Q/E rudder, Space brakes on the ground, F7/] flaps down one notch, F6/[ flaps up (0, 10, 20, 30°). Rotate above about 55 knots (a little sooner with 10-20° of flaps).</td></tr>
+    <tr><th>Santa's sleigh</th><td>Same keys as the airplane: Shift/Ctrl (or R/F) reins up/down, S/↓ climb, W/↑ dive, A/D bank, Q/E turn. The team leaps into the air at speed; the red-nosed lead reindeer steers and the team and sleigh follow him. Follow the GPS to the next Nice house (gold star) and press P on "DROP NOW!". C camera (chase, Santa's view, side, lead reindeer), G demo flight, H hide HUD, K snow, J fog, M music, V voice, B bells. Open with <code>?mode=santa</code> (add <code>&amp;demo=1</code> for the demo flight).</td></tr>
+    <tr><th>Train</th><td>W throttle, S brake, Space emergency brake, X (while stopped) reverse direction</td></tr>
+    <tr><th>Canoe</th><td>W/S paddle forward/back, A/D turn; the current carries you downstream</td></tr>
+    <tr><th>Steamboat</th><td>W/S or ↑/↓ move the engine telegraph one notch (Full astern .. Stop .. Full ahead; it rings, and the engine room rings back when it answers), A/D or ←/→ wind the rudder, L lower / raise the bow landing stage (only when slow or stopped), O calliope on/off, hold Space steam whistle, B ship's bell; gauges along the bottom (telegraph, steam, water, wood, knots, compass), foam and leaves on the water show the current; a stern-wheel packet "from long ago" (model: Calliope Run by kognabo, MIT)</td></tr>
+    <tr><th>Touch</th><td>Left stick drives or steers; right stick is throttle (up/down) and rudder (left/right); drag the view to orbit</td></tr>
+    <tr><th>Gamepad</th><td>Left stick drive/steer, right stick camera, triggers throttle</td></tr>
+  </table>
+</section>
+
+<div id="fatal" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

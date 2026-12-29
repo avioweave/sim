@@ -1,0 +1,126 @@
+[hidden] { display: none !important; }
+:root { --bg: #0d1116; --glass: rgba(14, 19, 26, 0.72); --line: rgba(255, 255, 255, 0.14); --text: #eef2f5; --dim: #b7c2cc; --accent: #7cc4ff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button { font: inherit; color: var(--text); background: rgba(30, 40, 52, 0.85); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+button:hover { background: rgba(48, 64, 82, 0.95); }
+a { color: var(--accent); }
+.glass { background: var(--glass); border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.sub { color: var(--dim); font-size: 13px; }
+#bCopyPos { font-size: 12px; padding: 1px 8px; margin-left: 4px; vertical-align: 1px; }
+#bCopyPos.done { background: rgba(40, 110, 60, 0.9); }
+.hud > * { position: fixed; z-index: 5; }
+#hudTL { top: 10px; left: 10px; padding: 8px 12px; max-width: min(560px, 60vw); }
+#place { font-weight: 600; font-size: 16px; }
+#hudTR { top: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 50vw; }
+#hudBL { left: 10px; bottom: 10px; padding: 8px 14px; min-width: 200px; }
+#vehName { font-size: 13px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
+#speed { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#kmh { color: var(--dim); }
+#minimap { right: 10px; bottom: 10px; width: 220px; height: 220px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5); box-shadow: 0 2px 12px rgba(0,0,0,0.5); background: #26302a; }
+#toast { top: 76px; left: 50%; transform: translateX(-50%); background: rgba(150, 20, 20, 0.88); padding: 8px 16px; border-radius: 8px; font-weight: 600; }
+#tourTitle { top: 62px; left: 50%; transform: translateX(-50%); background: var(--glass); border: 1px solid var(--line); padding: 6px 14px; border-radius: 8px; font-weight: 600; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+#debug { top: 84px; left: 10px; padding: 8px 10px; }
+#debug pre { margin: 0; font: 12px/1.35 ui-monospace, Menlo, monospace; color: #d8f0ff; white-space: pre-wrap; }
+.stick { display: none; bottom: 26px; width: 120px; height: 120px; border-radius: 50%; background: rgba(20, 26, 34, 0.45); border: 2px solid rgba(255,255,255,0.35); touch-action: none; }
+.stick .knob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.55); pointer-events: none; }
+.stick span { position: absolute; bottom: -20px; width: 100%; text-align: center; font-size: 11px; color: var(--dim); }
+body.touch .stick { display: block; }
+body.touch #stickL { left: 26px; bottom: 150px; }
+body.touch #stickR { right: 26px; bottom: 250px; }
+.panel { position: fixed; z-index: 10; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(760px, 94vw); max-height: 88vh; overflow: auto; background: rgba(12, 16, 22, 0.9); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+.panel h2 { margin: 0 0 12px; font-size: 18px; }
+.panel .close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; padding: 0; font-size: 20px; }
+.panel.landing { top: auto; bottom: 16px; left: 16px; transform: none; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 110px); background: rgba(10, 14, 20, 0.78); padding: 16px 18px; }
+.landing .picker { grid-template-columns: repeat(2, 1fr); }
+.landing .card { min-height: 0; }
+.landing h1 { margin: 0; font-size: 28px; letter-spacing: 0.01em; }
+.landing h1 span { color: var(--accent); }
+.landing .lede { color: var(--dim); margin: 8px 0 16px; }
+.landing h2 { margin-top: 18px; font-size: 15px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+.picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px; min-height: 120px; border-radius: 12px; background: linear-gradient(160deg, rgba(40, 60, 82, 0.9), rgba(22, 30, 40, 0.9)); }
+.card b { font-size: 17px; }
+.card small { color: var(--dim); }
+.ico { width: 34px; height: 34px; border-radius: 8px; background: #2c4a66; display: inline-block; position: relative; }
+.ico::after { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; }
+.ico-car::after { content: "🚗"; } .ico-plane::after { content: "✈️"; } .ico-train::after { content: "🚆"; } .ico-canoe::after { content: "🛶"; } .ico-steamboat::after { content: "⛴️"; } .ico-free::after { content: "🔭"; }
+.tours { display: flex; flex-wrap: wrap; gap: 8px; }
+.fine { color: var(--dim); font-size: 13px; margin-top: 16px; }
+.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.list button { text-align: left; padding: 10px; }
+#settingsForm { display: grid; gap: 12px; }
+#settingsForm label { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#settingsForm input[type=range] { flex: 1; min-width: 160px; }
+#settingsForm select { font: inherit; background: #1e2834; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+#creditsList { padding-left: 18px; }
+#creditsList li { margin-bottom: 10px; }
+#creditsList .lic { color: var(--dim); font-size: 13px; }
+#help table { border-collapse: collapse; }
+#help th { text-align: left; padding: 6px 10px 6px 0; vertical-align: top; color: var(--accent); }
+#help td { padding: 6px 0; color: var(--text); }
+#fatal { position: fixed; inset: auto 10px 10px 10px; z-index: 20; background: #5a1010; padding: 10px; border-radius: 8px; }
+body.touring #hudBL #vehLine { color: #ffe39a; }
+body:not([data-vehicle]) #hudBL, body:not([data-vehicle]) #minimap { display: none; }
+@media (max-width: 900px) {
+  #hudTR { max-width: 64vw; }
+  #hudTR button { padding: 5px 8px; font-size: 13px; }
+  #minimap { width: 150px; height: 150px; }
+  #hudTL { max-width: 34vw; font-size: 13px; }
+  #place { font-size: 14px; }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  #hudTL { max-width: 92vw; top: auto; bottom: 186px; }
+  #hudTR { max-width: 96vw; left: 10px; justify-content: flex-start; }
+  body.touch #stickL { bottom: 300px; }
+  body.touch #stickR { bottom: 300px; }
+}
+body:not([data-vehicle]) .stick { display: none !important; }
+@media (max-width: 900px) { body:not([data-vehicle]) #hudTL { display: none; } }
+
+/* airplane: the six-pack of round flight instruments along the bottom */
+#sixpack { display: none; left: 50%; bottom: 8px; transform: translateX(-50%); width: min(720px, 96vw); aspect-ratio: 6 / 1; pointer-events: none; }
+body[data-vehicle="plane"] #sixpack { display: block; }
+body[data-vehicle="plane"] #hudBL { bottom: calc(min(720px, 96vw) / 6 + 16px); }
+@media (max-width: 1240px) {
+  body[data-vehicle="plane"] #minimap { bottom: calc(min(720px, 96vw) / 6 + 16px); }
+  body[data-vehicle="plane"].touch #stickL, body[data-vehicle="plane"].touch #stickR { bottom: calc(min(720px, 96vw) / 6 + 200px); }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  body[data-vehicle="plane"] #hudTL { bottom: calc(min(720px, 96vw) / 6 + 186px); }
+}
+
+/* steamboat: the gauge board (telegraph, steam, water, wood, speed, compass) along the bottom */
+#sbGauges { display: none; left: 50%; bottom: 8px; transform: translateX(-50%); width: min(760px, 96vw); aspect-ratio: 6 / 1; pointer-events: none; }
+body[data-vehicle="steamboat"] #sbGauges { display: block; }
+body[data-vehicle="steamboat"] #hudBL { bottom: calc(min(760px, 96vw) / 6 + 16px); }
+@media (max-width: 1280px) {
+  body[data-vehicle="steamboat"] #minimap { bottom: calc(min(760px, 96vw) / 6 + 16px); }
+  body[data-vehicle="steamboat"].touch #stickL, body[data-vehicle="steamboat"].touch #stickR { bottom: calc(min(760px, 96vw) / 6 + 200px); }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  body[data-vehicle="steamboat"] #hudTL { bottom: calc(min(760px, 96vw) / 6 + 186px); }
+}
+
+/* Santa mode (Christmas): festive HUD, H hides the whole HUD for recording */
+body.nohud #hud { display: none; }
+body[data-vehicle="santa"] #hudBL { border: 1px solid rgba(217, 166, 50, 0.7); box-shadow: 0 0 0 2px rgba(192, 20, 28, 0.55) inset; }
+body[data-vehicle="santa"] #vehName { color: #ffd27a; font-weight: 700; }
+body[data-vehicle="santa"] #speed { color: #ff8a8a; }
+#bSnow.on, #bFog.on { background: rgba(140, 190, 255, 0.35); }
+#santaGps { display: none; left: 50%; top: 104px; transform: translateX(-50%); min-width: 250px; text-align: center; border: 1px solid rgba(217, 166, 50, 0.7); }
+body[data-vehicle="santa"] #santaGps { display: block; }
+#santaGps .sg-row { display: flex; align-items: center; gap: 10px; justify-content: center; font-weight: 700; color: #ffe39a; }
+#santaGps .sg-arrow { display: inline-block; font-size: 26px; color: #ff5a4a; text-shadow: 0 0 8px #ffd27a; transition: transform 0.15s linear; }
+#santaGps #sgCue { color: #ffe39a; min-height: 1.2em; }
+#santaArrow { position: absolute; font-size: 34px; color: #ffd24a; text-shadow: 0 0 10px #ff9a2a, 0 0 2px #000; pointer-events: none; }
+body:not([data-vehicle="santa"]) #santaArrow, body:not([data-vehicle="santa"]) #santaBig { display: none; }
+#santaBig { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); font: 800 clamp(28px, 6vw, 64px)/1.1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 18px rgba(0,0,0,0.8), 0 0 4px #000; pointer-events: none; white-space: nowrap; }
+#santaBig.drop { color: #ffdf4a; animation: santaPulse 0.5s ease-in-out infinite alternate; }
+#santaBig.hit { color: #7dffa0; }
+#santaBig.miss { color: #ffb0a0; font-size: clamp(20px, 4vw, 40px); }
+@keyframes santaPulse { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.12); } }
+
+/* mouse cursor hides after a few idle seconds and comes back on the first move (main.js idleCursor) */
+html.idle-cursor, html.idle-cursor * { cursor: none !important; }

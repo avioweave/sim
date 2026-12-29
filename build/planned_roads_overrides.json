@@ -1,0 +1,13 @@
+{
+  "about": "Manual status overrides for build/planned_roads.py. Source data is never edited; an override names a street (plus a bbox [west, south, east, north] so a same-named street elsewhere is untouched), the status (real, planned or under_construction), who reported it, the date and why. The public repository ships this file empty; see docs/PLANNED-ROADS.md.",
+  "example": {
+    "street": "EXAMPLE ST",
+    "bbox": [-78.0000, 38.0000, -77.9990, 38.0010],
+    "status": "under_construction",
+    "by": "your name",
+    "date": "2026-01-01",
+    "quote": "what you saw on the ground, in your words",
+    "note": "supporting public evidence, e.g. a recorded plat or a new OSM construction way"
+  },
+  "overrides": []
+}
