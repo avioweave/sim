@@ -2,7 +2,8 @@
 
     COUNTY_SIM_STATIC=<scratch dir> .venv/bin/python build/static_site.py [step ...]
 
-Steps (default: all, in this order): src, data, vec, bld, privacy, routes, terrain, brg, cuts, manifest, report.
+Steps (default: all, in this order): src, data, vec, bld, privacy, routes, airport, terrain, brg, cuts, manifest,
+report. `airport` = build/airport.py (runway, taxiways, apron from OSM aeroway + FAA NASR runway size).
 
 The live build reads two inputs with silent reuse terms: Warren County GIS E911 road centrelines (vec roads, car
 tour, bridge and grade-separation spans, terrain cuts) and VGIN building footprints (bld). This script builds the
@@ -304,6 +305,7 @@ STEPS = {
     "bld": lambda: run("build/layers.py", "bld"),
     "privacy": step_privacy,
     "routes": lambda: run("build/layers.py", "routes"),
+    "airport": lambda: run("build/airport.py"),
     "terrain": step_uncut,
     "brg": lambda: run("build/bridges.py"),
     "cuts": lambda: run("build/terrain_cuts.py"),

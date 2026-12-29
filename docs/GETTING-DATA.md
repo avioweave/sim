@@ -107,6 +107,7 @@ Each entry: URL, license, where it goes, which script reads it, size.
 |---|---|---|
 | `inputs/county/raw/osm.geojson.gz` | labelled points: `name`, `natural` (peak, ...), `ele`, `osm_id` | `layers.py` (labels, places) |
 | `inputs/county/raw/railroad.geojson.gz` | `railway=rail` lines (geometry only) | `layers.py routes`, `bridges.py`, `crossings.py` |
+| `data/raw/overpass-aeroway-place.json` | raw Overpass JSON (`out geom`) of `aeroway=*` (runways, taxiways, aprons, helipads, aerodromes) and `place=*` in the county box | `layers.py` (runway spawn line, places), `airport.py`, `aeroway_clear.py` |
 | `<sources>/osm-3d/overpass-3d.json.gz` | raw Overpass JSON (`out body geom`) with way node ids: highways, bridges, railways, power, barriers, fuel, `building=roof` | `objects.py`, `bridges.py`, `crossings.py`, `gas_canopies.py` |
 | `<sources>/osm-power/norm.geojson.gz` | `power=*` poles, towers, lines, substations | `objects.py` |
 | `<sources>/osm-traffic-control/norm.geojson.gz` | signals, stop/yield signs, crossings, street lamps | `objects.py` |
@@ -217,6 +218,7 @@ Run from the repo root with your venv. Each step writes into `data/tiles/<TILES_
 | 1. Terrain | `python build/terrain.py` | DEMs, boundary | `terrain` | not measured |
 | 2. Paper streets (optional) | `python build/planned_roads.py` | roads, OSM roads, NAD, Overture, aerial cache | `data/planned-roads.json` | not measured |
 | 3. Vectors, buildings, routes | `python build/layers.py vec bld routes` | roads, rail, NHD, NBI, OSM points, footprints, lidar | `vec`, `bld`, `data/routes/` | not measured |
+| 3b. Airport surfaces | `python build/airport.py` | `data/routes/airport.json` (step 3), OSM aeroway extract (`data/raw/overpass-aeroway-place.json`); FAA NASR runway numbers are built in (optional check: `<sources>/faa-nasr/APT_RWY.csv`, `APT_RWY_END.csv` from the FAA 28-day subscription) | `data/routes/airport-surfaces.json` (docs/AIRPORT.md) | ~1 s |
 | 4. Objects | `python build/objects.py` | sources (OSM, FRA, FCC, FAA) | `furn`, `wire`, `tall` | ~6 s |
 | 5. Trees | `python build/trees.py` | NLCD, CDL, OSM trees, Overture, NHD, aeroways | `flora` (~29 MB) | ~31 s |
 | 6. Bridges | `python build/bridges.py` then `python build/terrain_cuts.py` | roads, rail, NHD, NBI, FRA, OSM | `brg`, terrain cuts | ~39 s + ~1 s |

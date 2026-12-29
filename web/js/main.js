@@ -37,6 +37,7 @@ import { Landmarks } from './landmarks.js';
 import { LONE_PINE } from './landmarks/lone-pine.js';
 import { CampingForHunger } from './events/camping-for-hunger.js';
 import { baseUrl, isStatic, STATIC_DISABLED } from './sitemode.js';
+import { AirportSurfaces } from './airport.js';   // runway, taxiways, apron, helipads (build/airport.py)
 
 const $ = (s) => document.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -126,6 +127,11 @@ class App {
       }
     }
     this.scene.add(this.vec.group, this.bld.group, this.trees.group, this.roads.group);
+    // painted runway, taxiways and apron draped on the terrain (the static demo has no aerial photo to show them)
+    if (man.airport) {
+      AirportSurfaces.load(this, BASE + 'data/' + man.airport.url)
+        .then((a) => { this.airport = a; this.scene.add(a.group); }).catch((e) => console.warn('airport surfaces:', e));
+    }
     // 3D objects from the public sources (layers are optional so older tile sets still load)
     // Each layer streams PTiles at more than one zoom where it makes sense: near zooms carry full detail, far zooms a
     // thinned version; which rings are on (and how big) depends on the mode and the height above ground (objRings).
@@ -640,6 +646,7 @@ class App {
     this.trees.update(ce, cn, agl > 1200 ? -1 : this.trees.radius, ctx);
     this.forest?.frame(cam, this.clock);
     this.roads.update(ce, cn, agl);
+    this.airport?.update(ce, cn);
     this.brg?.update(ce, cn, agl > 2500 ? -1 : 2500 + hi * 2000, ctx);
     const rings = this.rings = this.objRings(agl);
     this.furn?.update(ce, cn, rings.furn, ctx);

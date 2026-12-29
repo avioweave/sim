@@ -47,6 +47,7 @@ live data dir. It runs the normal builders against a shim input dir (see the mod
 | brg | bridge and grade-separation spans along the OSM roads and rail (OSM bridge tags, NBI, FRA, NHD) | same rules along county centrelines |
 | flora, furn, wire, tall | live tiles, unchanged (NLCD, FIA, CDL, NHD, OSM, Overture, FAA, FCC, FRA, HIFLD, VIIRS; `HELD_SOURCES` already excluded) | — |
 | routes | rail (OSM), rivers (NHD), car tour on OSM roads, runway (OSM) | car tour on county centrelines |
+| airport surfaces | `build/airport.py`: runway 10/28 painted to FAA AC 150/5340-1M (FAA NASR size and marking type), OSM taxiways, apron, helipads (docs/AIRPORT.md) | same file (not built on the live data dir yet) |
 
 Road width falls back to a per-class speed guess where OSM has no lanes; the car HUD limit still shows only OSM
 `maxspeed`. The manifest gets `"static": true` and no `tex` / `aerial` layers; `credits.json` lists the static

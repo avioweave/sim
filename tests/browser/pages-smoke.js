@@ -3,7 +3,7 @@
 // e.g. https://lewismoten.github.io/avioweave-sim/  (or a local copy served under /avioweave-sim/)
 // Checks: the page loads in static mode, terrain tiles stream from the sub-path, no console/page errors and no
 // failed requests, nothing requested from the server-only paths (/api, tex, aerial), the car and the plane spawn and
-// move. Screenshots: plane over downtown, free view of the county from far away, car on Main Street.
+// move, the airport surfaces load and the plane spawns on the painted runway. Screenshots: plane over downtown, free view of the county from far away, car on Main Street.
 const fs = require('fs');
 const path = require('path');
 const { launch, openPage } = require('./lib');
@@ -61,6 +61,14 @@ async function shot(page, out, name) {
     // plane: spawns on the runway, then fly it over downtown at ~350 m
     const pl = await page.evaluate(() => { const s = window.sim.vehicle('plane'); window.sim.advance(0.2); return s; });
     check('plane spawns at the airport', pl.vehicle === 'plane' && pl.onGround, { e: Math.round(pl.e), n: Math.round(pl.n) });
+    // painted runway (web/js/airport.js): the layer loads and the spawn point is on the runway pavement
+    const apt = await page.evaluate(async () => {
+      const app = window.sim.app;
+      for (let i = 0; i < 100 && app.manifest.airport && !app.airport; i++) await new Promise((r) => setTimeout(r, 100));
+      const v = app.vehicle;
+      return { listed: !!app.manifest.airport, loaded: !!app.airport, onRunway: !!app.airport?.onRunway(v.e, v.n) };
+    });
+    check('airport surfaces load and the plane spawns on the painted runway', apt.listed && apt.loaded && apt.onRunway, apt);
     await page.evaluate(() => {
       const app = window.sim.app, v = app.vehicle, P = app.manifest.places.find((p) => p.id === 'downtown');
       v.e = P.e - 1800; v.n = P.n - 300; v.heading = Math.PI / 2 - 0.1; v.y = app.terrain.height(v.e, v.n, 300) + 380;

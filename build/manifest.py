@@ -3,6 +3,7 @@
 The coverage index lists which PTile keys exist for each layer as row ranges ({z: {y: [[x0, x1], ...]}}), so the
 client never requests a tile that does not exist; it is an index of keys, not map content.
 """
+import hashlib
 import json
 import os
 import sys
@@ -55,7 +56,10 @@ CREDITS = [
     {"layer": "County line", "source": "U.S. Census Bureau TIGERweb", "license": "Public domain", "credit": "U.S. Census Bureau"},
     {"layer": "Shenandoah National Park boundary", "source": "National Park Service Land Resources Division",
      "license": "Public domain", "credit": "National Park Service"},
-    {"layer": "Rail line path, runway, place names, peaks, viewpoints, notable places",
+    {"layer": "Airport runway size and markings (FRR runway 10/28)",
+     "source": "FAA NASR 28-day subscription (APT_RWY / APT_RWY_END: 3,008 x 75 ft asphalt, end positions, marking type basic / non-precision); markings drawn to FAA AC 150/5340-1M Standards for Airport Markings; taxiway width 25 ft is a default from FAA AC 150/5300-13B (OpenStreetMap has no widths here)",
+     "license": "Public domain (U.S. Government work)", "credit": "Federal Aviation Administration", "link": "https://www.faa.gov/airports/resources/advisory_circulars"},
+    {"layer": "Rail line path, runway, taxiways, apron and helipad outlines, place names, peaks, viewpoints, notable places",
      "source": "OpenStreetMap (Overpass API extracts)", "license": "Open Database License (ODbL) 1.0",
      "credit": "\u00a9 OpenStreetMap contributors", "link": "https://www.openstreetmap.org/copyright"},
     {"layer": "Power poles, towers, lines, substations; traffic signals, stop and yield signs, crosswalks, rail level crossings, street lamps, one-way, lanes, maxspeed, surface, masts",
@@ -174,6 +178,7 @@ def main():
                      "desc": "512 px aerial texture for a terrain tile (2 x 2 VBMP tiles one zoom deeper), made on demand"}
     layers["aerial"] = {"url": f"t/{C.TILES_VERSION}/aerial/{{z}}/{{x}}/{{y}}.jpg", "desc": "VBMP aerial tile (minimap)"}
     routes = json.load(open(os.path.join(C.DATA, "routes", "index.json")))
+    airport = os.path.join(C.DATA, "routes", "airport-surfaces.json")     # build/airport.py (optional)
     places = []
     for p in PLACES:
         e, n = C.enu(p["lat"], p["lng"])
@@ -181,6 +186,10 @@ def main():
     man = {"format": "county-sim/manifest@1", "version": C.TILES_VERSION, "ref": list(C.REF), "earth_r": C.EARTH_R,
            "grid": C.GRID, "layers": layers, "obj_sources": OBJ_SOURCES, "routes": routes, "places": places,
            "built_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    if os.path.exists(airport):
+        h = hashlib.sha256(open(airport, "rb").read()).hexdigest()[:10]
+        man["airport"] = {"url": "routes/airport-surfaces.json?v=" + h, "bytes": os.path.getsize(airport),
+                          "desc": "runway with FAA markings, taxiways, apron, helipads (build/airport.py)"}
     C.write_json(os.path.join(C.DATA, "manifest.json"), man)
     C.write_json(os.path.join(C.DATA, "credits.json"), {"credits": CREDITS, "considered": CONSIDERED})
     total = sum(v.get("bytes", 0) for v in layers.values())
