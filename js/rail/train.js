@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { Train } from '../vehicles.js';
 import { TrackPath } from './railnet.js';
-import { LightRig } from './lights.js';
+import { LightRig } from '../../vendor/avioweave-railroad/src/index.js';
 import { makeConsist } from './rolling.js';
 
 // horn for public crossings (49 CFR 222.21): long, long, short, long, starting 15-20 s ahead, the last long held
