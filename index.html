@@ -41,6 +41,7 @@
   <canvas id="sixpack" aria-label="Flight instruments: airspeed, attitude, altimeter, turn coordinator, heading, vertical speed"></canvas>
   <canvas id="minimap" width="220" height="220" aria-label="Minimap (aerial imagery, north up)"></canvas>
   <div id="toast" hidden></div>
+  <div id="railHud" class="glass" hidden aria-live="polite"></div>
   <div id="tourTitle" hidden></div>
   <div id="debug" class="glass" hidden><pre></pre></div>
   <div id="stickL" class="stick"><div class="knob"></div><span>drive</span></div>
@@ -113,7 +114,7 @@
     <tr><th>Car</th><td>W/S or ↑/↓ gas and brake/reverse, A/D or ←/→ steer, Space handbrake, T road assist, U high/low beams (lights come on by themselves at night and in fog or snow)</td></tr>
     <tr><th>Airplane</th><td>Shift/Ctrl (or R/F) throttle up/down, S/↓ pull up, W/↑ push down, A/D roll, Q/E rudder, Space brakes on the ground, F7/] flaps down one notch, F6/[ flaps up (0, 10, 20, 30°). Rotate above about 55 knots (a little sooner with 10-20° of flaps).</td></tr>
     <tr><th>Santa's sleigh</th><td>Same keys as the airplane: Shift/Ctrl (or R/F) reins up/down, S/↓ climb, W/↑ dive, A/D bank, Q/E turn. The team leaps into the air at speed; the red-nosed lead reindeer steers and the team and sleigh follow him. Follow the GPS to the next Nice house (gold star) and press P on "DROP NOW!". C camera (chase, Santa's view, side, lead reindeer), G demo flight, H hide HUD, K snow, J fog, M music, V voice, B bells. Open with <code>?mode=santa</code> (add <code>&amp;demo=1</code> for the demo flight).</td></tr>
-    <tr><th>Train</th><td>W throttle, S brake, Space emergency brake, X (while stopped) reverse direction</td></tr>
+    <tr><th>Train</th><td>W throttle, S brake, Space emergency brake, X (while stopped) reverse direction, A/D (or ←/→) pick left or right at the next switch</td></tr>
     <tr><th>Canoe</th><td>W/S paddle forward/back, A/D turn; the current carries you downstream</td></tr>
     <tr><th>Steamboat</th><td>W/S or ↑/↓ move the engine telegraph one notch (Full astern .. Stop .. Full ahead; it rings, and the engine room rings back when it answers), A/D or ←/→ wind the rudder, L lower / raise the bow landing stage (only when slow or stopped), O calliope on/off, hold Space steam whistle, B ship's bell; gauges along the bottom (telegraph, steam, water, wood, knots, compass), foam and leaves on the water show the current; a stern-wheel packet "from long ago" (model: Calliope Run by kognabo, MIT)</td></tr>
     <tr><th>Touch</th><td>Left stick drives or steers; right stick is throttle (up/down) and rudder (left/right); drag the view to orbit</td></tr>

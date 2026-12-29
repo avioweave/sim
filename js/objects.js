@@ -404,7 +404,7 @@ export class FurnLayer extends ObjLayer {
         g.add(grp);
         ref.push([grp]);
         const near = this.app.routes?.rail?.nearest(ex.ce, ex.cn);
-        anim.push({ gate, lights, s: near && near.d < 40 ? near.s : null, angle: Math.PI / 2 - 0.05, id: ex.id });
+        anim.push({ gate, lights, s: near && near.d < 40 ? near.s : null, ce: ex.ce, cn: ex.cn, angle: Math.PI / 2 - 0.05, id: ex.id });
       } else if (typ === 'sigx') {
         // far view: one mast with a head at the intersection centre plus an amber marker dot
         B.add('taper', k.mat.galv, x, y - 0.3, z, yaw, 0, 0, 0, 0.17, 6.9, 0.17, 0, 0, tint, ref);
@@ -527,7 +527,8 @@ export class FurnLayer extends ObjLayer {
     let anyDown = 0;
     for (const t of this.crossings) {
       for (const a of t.anim) {
-        const down = train ? gateDown(a.s, train.s, train.dir, Math.abs(train.speed)) : false;
+        // the network train measures the crossing along its own path (sAt); the old route train uses the route's s
+        const down = train ? gateDown(train.sAt ? train.sAt(a) : a.s, train.s, train.dir, Math.abs(train.speed), train.length || 90) : false;
         a.down = down;
         if (down) anyDown++;
         if (a.gate) {
