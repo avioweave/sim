@@ -90,6 +90,16 @@ the air the wing stalls: a warning shows and the nose drops. Hitting the terrain
 | Brake | S or ↓ | left stick down |
 | Emergency brake | Space | |
 | Reverse direction (while stopped) | X | |
+| Pick the way at the next switch (left / right, shown as straight or diverging) | A or ← / D or → | left stick left/right |
+
+The train runs on the rail network (routes/railnet.json, built by build/railnet.py from the avioweave-terrain track
+graph): every mapped track, sidings, yard tracks and spurs. Within 700 m of a facing switch the switch indicator under
+the top bar shows the distance, the estimated turnout number, what is to the left and right and which way the points
+are lined; A/D (or the left stick) throws them until the train is 45 m away. Trailing switches line themselves for the
+track the train comes from. At the end of a track the train brakes to a stop at the bumping post; press X to reverse.
+The minimap shows the tracks around the train, the path ahead (yellow) and the next switch (green = the way it is
+lined, red = the other leg). Newly detected tracks that nobody has confirmed yet are left out; add `?rail=all` to the
+URL to drive them too (shown dashed orange on the minimap and labelled "detected, unverified").
 
 ## Canoe
 

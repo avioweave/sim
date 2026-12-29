@@ -12,6 +12,8 @@ import { Roads } from './roads.js';
 import { BridgeLayer } from './bridges.js';
 import { drawSixPack } from './sixpack.js';
 import { Car, Plane, Train, Canoe } from './vehicles.js';
+import { RailNet, RailLayer } from './rail/railnet.js';
+import { NetTrain } from './rail/train.js';
 import { Steamboat, MODEL_CREDIT as STEAMBOAT_CREDIT } from './boats/steamboat.js';
 import { drawSteamGauges } from './boats/steamboat-gauges.js';
 import { Santa } from './santa.js';
@@ -81,7 +83,10 @@ class App {
     this.manifest = man; this.credits = cred.credits; this.considered = cred.considered || [];
     if (!this.credits.some((c) => c.layer === STEAMBOAT_CREDIT.layer)) this.credits.push(STEAMBOAT_CREDIT);   // code credit (boats/steamboat-model.js)
     const names = ['rail', 'river-south-fork', 'river-north-fork', 'tour-car-downtown', 'airport'];
+    // rail network (track graph: every track, switches, bridges); the single stitched rail route stays as a fallback
+    const railP = fetch(BASE + 'data/routes/railnet.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const docs = await Promise.all(names.map((n) => fetch(BASE + `data/routes/${n}.json`).then((r) => r.json())));
+    this.railDoc = await railP;
     this.routes = {};
     names.forEach((n, i) => { if (n !== 'airport') this.routes[n] = new Route(docs[i]); });
     this.runway = docs[names.indexOf('airport')];
@@ -149,7 +154,14 @@ class App {
     this.scene.add(this.gas.group);
     // landmarks everyone looks for (landmarks.js): always findable, own label, the forest kept out of their clearing
     this.landmarks = new Landmarks(this, [LONE_PINE]);
-    this.ctx = { terrain: this.terrain, vec: this.vec, scene: this.scene };
+    this.ctx = { terrain: this.terrain, vec: this.vec, scene: this.scene, camera: this.camera };
+    if (this.railDoc) {     // ?rail=all also puts the newly detected (unverified) tracks into the drivable network
+      this.railnet = new RailNet(this.railDoc, { includeReview: /[?&]rail=all/.test(location.search) });
+      this.railnet.crossings = (this.railDoc.crossings || []).filter((c) => c.kind.startsWith('level'))
+        .map((c) => ({ e: c.e, n: c.n, street: c.fra ? `crossing ${c.fra}` : 'crossing', whistle_ban: 'No' }));
+      this.railLayer = new RailLayer(this.ctx, this.railnet);
+      this.scene.add(this.railLayer.group);    // drawn in every mode (car, plane, free view), not only from the train
+    }
     // blob shadow under the vehicle
     const sc = document.createElement('canvas'); sc.width = sc.height = 64;
     const g = sc.getContext('2d'); const grd = g.createRadialGradient(32, 32, 4, 32, 32, 30);
@@ -305,7 +317,7 @@ class App {
     for (const [k, title, desc] of [
       ['car', 'Car', 'Follow-cam drive from Main St, Front Royal. Snap-to-road assist optional.'],
       ['plane', 'Airplane', 'Take off from runway 10 at Front Royal-Warren County Airport (FRR).'],
-      ['train', 'Train', 'Drive the Norfolk Southern line through town: throttle and brake.'],
+      ['train', 'Train', 'Drive the rail network: throttle and brake, A/D picks the way at each switch, X reverses.'],
       ['canoe', 'Canoe', 'Paddle the South Fork of the Shenandoah from a public boat landing.'],
       ['steamboat', 'Steamboat (from long ago)', 'Pilot a stern-wheel packet down the Shenandoah below the forks: telegraph W/S or arrows, rudder A/D, landing stage L, calliope O, whistle Space, bell B.'],
       ['free', 'Free view', 'Fly the camera over the county: drag or two-finger swipe to pan, pinch or wheel to zoom, right-drag or Shift-drag to turn and tilt, W/A/S/D pan, Q/E turn, R/F zoom.'],
@@ -410,7 +422,7 @@ class App {
     let v;
     if (kind === 'car') { v = new Car(this.ctx); v.snap = this.settings.snap; }
     else if (kind === 'plane') v = new Plane(this.ctx, this.runway);
-    else if (kind === 'train') v = new Train(this.ctx, this.routes.rail);
+    else if (kind === 'train') v = this.railnet ? new NetTrain(this.ctx, this.railnet, this.railLayer, this.routes.rail) : new Train(this.ctx, this.routes.rail);
     else if (kind === 'canoe') v = new Canoe(this.ctx, this.routes['river-south-fork']);
     else if (kind === 'steamboat') v = new Steamboat(this.ctx, this.routes['river-south-fork']);
     else if (kind === 'santa') { v = new Santa(this.ctx, this.runway); v.app = this; }
@@ -633,6 +645,7 @@ class App {
     const ce = cam.position.x, cn = -cam.position.z;
     const agl = cam.position.y - this.terrain.height(ce, cn, 0);
     if (this.vehicle) this.terrain.ensureHeights(this.vehicle.e, this.vehicle.n, this.vehicle.kind === 'plane' || this.vehicle.kind === 'santa' ? 600 : 250);
+    if (this.railLayer) this.railLayer.update(fe, fn);
     const tA = performance.now();
     this.terrain.update(cam);
     const tB = performance.now();
@@ -913,6 +926,7 @@ class App {
       }
       if (this.tourState && v.timelapse > 1.2) extra = `Time-lapse ${v.timelapse.toFixed(1)}× · ${extra}`;
       $('#vehLine').textContent = extra;
+      this.railHud(v);
       let msg = v.message || '';
       if (v.kind === 'plane' && v.stall && !v.onGround && !this.tourState) msg = 'STALL WARNING: lower the nose and add power';
       $('#toast').textContent = msg;
@@ -942,7 +956,11 @@ class App {
         fetch(BASE + 'api/stats').then((r) => r.json()).then((j) => { this.aerialStats = j; }).catch(() => {});
       }
     }
-    if (this.settings.minimap && this.manifest.layers.aerial) this.drawMinimap(fe, fn);
+    // the static demo has no aerial minimap; the train still gets a track map (tracks, path, next switch)
+    const railMap = v?.net && this.mode === 'drive';
+    this.minimap.hidden = !this.settings.minimap || !(this.manifest.layers.aerial || railMap);
+    if (this.mode !== 'drive' || v?.kind !== 'train') $('#railHud').hidden = true;
+    if (this.settings.minimap && (this.manifest.layers.aerial || railMap)) this.drawMinimap(fe, fn);
     if (v && v.kind === 'plane' && this.mode === 'drive') this.drawGauges(v);
     if (v && v.kind === 'steamboat' && this.mode === 'drive') {      // steamboat gauge board (boats/steamboat-gauges.js)
       const c = $('#sbGauges'), w = Math.round(c.clientWidth * Math.min(2, window.devicePixelRatio || 1)) || 760, h = Math.round(w / 6);
@@ -998,8 +1016,9 @@ class App {
     const scale = 0.75; // px per tile px
     const T = 256 * scale;
     g.fillStyle = '#26302a'; g.fillRect(0, 0, W, H);
+    const tiles = !!this.manifest.layers.aerial;
     const x0 = Math.floor(fx - W / 2 / T), x1 = Math.floor(fx + W / 2 / T), y0 = Math.floor(fy - H / 2 / T), y1 = Math.floor(fy + H / 2 / T);
-    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+    for (let ty = y0; ty <= y1 && tiles; ty++) for (let tx = x0; tx <= x1; tx++) {
       const px = W / 2 + (tx - fx) * T, py = H / 2 + (ty - fy) * T;
       const own = this.mmImgs.get(`${z}/${tx}/${ty}`);
       if (own && own.bmp) { const im = this.mmTile(z, tx, ty); g.drawImage(im, px, py, T, T); continue; }
@@ -1027,7 +1046,8 @@ class App {
       const ss = Math.sin((la * Math.PI) / 180);
       return [W / 2 + (((lo + 180) / 360) * nTiles - fx) * T, H / 2 + ((0.5 - Math.log((1 + ss) / (1 - ss)) / (4 * Math.PI)) * nTiles - fy) * T];
     };
-    if (route) {
+    if (v?.net) { this.drawRailMap(g, v, toPx, W, H, T); }
+    else if (route) {
       g.strokeStyle = route.name === 'rail' ? '#ffd166' : '#7fd3ff'; g.lineWidth = 2; g.beginPath();
       const near = route.nearest(e, n, v.hint ?? -1);
       const i0 = Math.max(0, near.i - 300), i1 = Math.min(route.n - 1, near.i + 300);
@@ -1041,6 +1061,49 @@ class App {
     g.beginPath(); g.moveTo(0, -11); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.fill(); g.stroke();
     g.restore();
     g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(4, 4, 18, 18); g.fillStyle = '#fff'; g.font = 'bold 13px system-ui'; g.fillText('N', 8, 18);
+  }
+
+  // track map on the minimap: every track in view (grey; newly detected tracks dashed), the path ahead (yellow), the
+  // next facing switch (white ring) with the leg it is lined for (green) and the other leg (red)
+  drawRailMap(g, v, toPx, W, H) {
+    const net = v.net, R = Math.max(W, H) * 0.75;
+    g.lineCap = 'round';
+    const inView = (p) => p[0] > -20 && p[0] < W + 20 && p[1] > -20 && p[1] < H + 20;
+    const stroke = (pts, color, w, dash) => {
+      g.strokeStyle = color; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath();
+      let on = false;
+      for (const q of pts) { const p = toPx(q[0], q[1]); if (!inView(p)) { on = false; continue; } on ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); on = true; }
+      g.stroke(); g.setLineDash([]);
+    };
+    for (const e of net.edges.values()) {
+      const m = e.pts[(e.pts.length / 2) | 0];
+      if (Math.hypot(m[0] - v.e, m[1] - v.n) > e.len / 2 + R * 8) continue;
+      stroke(e.pts, e.review ? 'rgba(255,170,60,0.8)' : 'rgba(225,225,225,0.85)', 2, e.review ? [4, 3] : null);
+    }
+    const r = v.route, near = r.nearest(v.e, v.n), ahead = [];
+    for (let i = near.i; i >= 0 && i < r.n && ahead.length < 260; i += v.dir > 0 ? 1 : -1) ahead.push([r.e[i], r.no[i]]);
+    stroke(ahead, '#ffd166', 3.5);
+    const sw = v.switchInfo?.();
+    if (sw) {
+      const s = net.switches.get(sw.node), nd = net.nodes.get(sw.node);
+      const legPts = (id) => { const e = net.edges.get(id); const p = e.a === sw.node ? e.pts : e.pts.slice().reverse(); return p.slice(0, 40); };
+      const other = s.legs.find((id) => id !== sw.linedLeg);
+      stroke(legPts(other), '#ff5a4d', 3);
+      stroke(legPts(sw.linedLeg), '#3ddc84', 4);
+      const p = toPx(nd[0], nd[1]);
+      g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(p[0], p[1], 7, 0, Math.PI * 2); g.stroke();
+    }
+  }
+
+  // next-switch indicator for the train: distance, which way it is lined, and what is to the left / right
+  railHud(v) {
+    const el = $('#railHud');
+    const sw = v?.switchInfo?.();
+    if (!sw) { el.hidden = true; return; }
+    el.hidden = false;
+    const side = (k) => { const L = sw[k]; const on = sw.lined === k; return `<span class="rs ${on ? 'on' : ''}">${k === 'left' ? '◀ A' : ''} ${L.straight ? 'straight' : 'diverge'}: ${L.label} ${k === 'right' ? 'D ▶' : ''}</span>`; };
+    el.innerHTML = `<b>Next switch ${Math.round(sw.d)} m</b>${sw.turnout ? ` · No. ${Math.round(sw.turnout)} (est.)` : ''}${sw.detected ? ' · detected' : ''}`
+      + `<div>${side('left')} ${side('right')}</div><div class="sub">${sw.locked ? `Lined ${sw.lined}: too close to change` : `Lined ${sw.lined} · A/← or D/→ to choose before ${45} m`}</div>`;
   }
 
   // minimap tiles: fetched with a small concurrency limit and decoded off the main thread (ImageBitmap)
@@ -1137,6 +1200,16 @@ class App {
       setInput(inp) { app.input.scripted = inp ? { throttle: 0, steer: 0, pitch: 0, roll: 0, yaw: 0, throttleDelta: 0, brake: false, ...inp } : null; },
       settings(s) { Object.assign(app.settings, s); app.applySettings(); return app.settings; },
       state() { return app.state(); },
+      // rail network test helpers: graph summary, put the train on a piece of track, pick the next switch's leg
+      rail() {
+        const v = app.vehicle, net = app.railnet;
+        if (!net) return null;
+        const out = { edges: net.edges.size, switches: net.switches.size, ends: net.ends.length, bridges: net.doc.bridges.length, stats: net.stats };
+        if (v?.net) Object.assign(out, { edge: v.edgeHere(), s: v.s, dir: v.dir, speed: v.speed, e: v.e, n: v.n, segs: v.path.segs.map((x) => x.id), next: v.switchInfo() });
+        return out;
+      },
+      railSpawn(id, s, dir = 1) { const v = app.vehicle; if (!v?.net) return null; v.spawnOnEdge(id, s, dir); app.updateWorld(); return app.api().rail(); },
+      railChoose(side) { const v = app.vehicle; return v?.net ? v.choose(side) : false; },
       stats() { return app.statsDoc(); },
       gauges() { return app.gauges ? { ...app.gauges } : null; },
       santa(o = {}) {

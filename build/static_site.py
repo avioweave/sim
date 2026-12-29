@@ -2,8 +2,8 @@
 
     COUNTY_SIM_STATIC=<scratch dir> .venv/bin/python build/static_site.py [step ...]
 
-Steps (default: all, in this order): src, data, approach, vec, bld, privacy, routes, airport, terrain, brg, cuts,
-manifest, report. `airport` = build/airport.py (runway, taxiways, apron from OSM aeroway + FAA NASR runway size).
+Steps (default: all, in this order): src, data, approach, vec, bld, privacy, routes, airport, railnet, terrain, brg,
+cuts, manifest, report. `railnet` = build/railnet.py from the avioweave-terrain track graph (see step_railnet). `airport` = build/airport.py (runway, taxiways, apron from OSM aeroway + FAA NASR runway size).
 `approach` = build/approach_clear.py on the linked flora: trees above FRR's runway approach surfaces are topped or cut
 (AC 150/5300-13B Table 3-2), so the live flora can lag behind without the static demo burying the runway on final.
 
@@ -313,6 +313,19 @@ def step_report():
     print(json.dumps(rep, indent=1))
 
 
+def step_railnet():
+    """Rail network (build/railnet.py) from the avioweave-terrain track graph: OSM + FRA NARN tracks checked against
+    NAIP (open sources only). The graph file: COUNTY_SIM_RAIL_GRAPH, else <static dir>/sources-extra/avioweave-rail/
+    graph.json (written by `python -m avt.rail.run write` in avioweave-terrain). Skipped with a note when absent: the
+    client then falls back to the single rail route."""
+    g = os.path.expanduser(os.environ.get("COUNTY_SIM_RAIL_GRAPH", os.path.join(OUT, "sources-extra", "avioweave-rail", "graph.json")))
+    if not os.path.exists(g):
+        print("railnet: no track graph at", g, "- skipped (the train keeps the single stitched route)")
+        return
+    os.environ["COUNTY_SIM_RAIL_GRAPH"] = g
+    run("build/railnet.py")
+
+
 STEPS = {
     "src": step_src,
     "data": step_data,
@@ -323,6 +336,7 @@ STEPS = {
     "privacy": step_privacy,
     "routes": lambda: run("build/layers.py", "routes"),
     "airport": lambda: run("build/airport.py"),
+    "railnet": step_railnet,
     "terrain": step_uncut,
     "brg": lambda: run("build/bridges.py"),
     "cuts": lambda: run("build/terrain_cuts.py"),

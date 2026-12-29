@@ -124,3 +124,7 @@ body:not([data-vehicle="santa"]) #santaArrow, body:not([data-vehicle="santa"]) #
 
 /* mouse cursor hides after a few idle seconds and comes back on the first move (main.js idleCursor) */
 html.idle-cursor, html.idle-cursor * { cursor: none !important; }
+/* train: next-switch indicator (rail network) */
+#railHud { top: 118px; left: 50%; transform: translateX(-50%); padding: 6px 12px; text-align: center; font-size: 13px; }
+#railHud .rs { display: inline-block; margin: 3px 6px; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,0.08); }
+#railHud .rs.on { background: rgba(61,220,132,0.35); outline: 1px solid #3ddc84; font-weight: 600; }

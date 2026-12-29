@@ -138,7 +138,8 @@ export class BridgeLayer extends RingLayer {
         break;
       }
     }
-    if (changed) { const tr = this.app.vehicles?.train; tr?.ribbon?.dispose?.(); this.railPatched = (this.railPatched || 0) + changed; }
+    // (the rail network train has its own bridge decks in railnet.json: only the old single-route train needs the refresh)
+    if (changed) { const tr = this.app.vehicles?.train; if (!tr?.net) tr?.ribbon?.dispose?.(); this.railPatched = (this.railPatched || 0) + changed; }
   }
 
   dispose(t) { super.dispose(t); t.decks = null; this.reindex(); }
