@@ -1,6 +1,6 @@
 // Smoke test + screenshots for the static GitHub Pages demo (no server, no owner header, no aerial layer).
 //   NODE_PATH=<dir with playwright-core> node tests/browser/pages-smoke.js <site-url> [out-dir]
-// e.g. https://lewismoten.github.io/avioweave-sim/  (or a local copy served under /avioweave-sim/)
+// e.g. https://avioweave.github.io/sim/  (or a local copy served under /sim/)
 // Checks: the page loads in static mode, terrain tiles stream from the sub-path, no console/page errors and no
 // failed requests, nothing requested from the server-only paths (/api, tex, aerial), the car and the plane spawn and
 // move, the airport surfaces load and the plane spawns on the painted runway. Screenshots: plane over downtown, free view of the county from far away, car on Main Street.

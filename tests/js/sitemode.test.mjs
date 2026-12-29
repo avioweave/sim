@@ -4,16 +4,16 @@ import assert from 'node:assert/strict';
 import { baseUrl, tileUrl, isStatic, groundColor } from '../../web/js/sitemode.js';
 
 test('baseUrl keeps the sub-path and drops query, hash and file name', () => {
-  assert.equal(baseUrl('https://lewismoten.github.io/avioweave-sim/'), '/avioweave-sim/');
-  assert.equal(baseUrl('https://lewismoten.github.io/avioweave-sim/index.html?static=1#x'), '/avioweave-sim/');
-  assert.equal(baseUrl('https://lewismoten.github.io/avioweave-sim/?trees=procedural'), '/avioweave-sim/');
+  assert.equal(baseUrl('https://avioweave.github.io/sim/'), '/sim/');
+  assert.equal(baseUrl('https://avioweave.github.io/sim/index.html?static=1#x'), '/sim/');
+  assert.equal(baseUrl('https://avioweave.github.io/sim/?trees=procedural'), '/sim/');
   assert.equal(baseUrl('http://127.0.0.1:18505/'), '/');
   assert.equal(baseUrl('http://127.0.0.1:18505/index.html'), '/');
 });
 
 test('tileUrl fills the template under the base, never escaping the sub-path', () => {
-  assert.equal(tileUrl('/avioweave-sim/', 't/v7/terrain/{z}/{x}/{y}.bin', 14, 4634, 6270), '/avioweave-sim/t/v7/terrain/14/4634/6270.bin');
-  assert.equal(tileUrl('/avioweave-sim', '/t/v7/vec/{z}/{x}/{y}.json', 14, 1, 2), '/avioweave-sim/t/v7/vec/14/1/2.json');
+  assert.equal(tileUrl('/sim/', 't/v7/terrain/{z}/{x}/{y}.bin', 14, 4634, 6270), '/sim/t/v7/terrain/14/4634/6270.bin');
+  assert.equal(tileUrl('/sim', '/t/v7/vec/{z}/{x}/{y}.json', 14, 1, 2), '/sim/t/v7/vec/14/1/2.json');
   assert.equal(tileUrl('/', 't/v7/bld/{z}/{x}/{y}.json', 15, 9269, 12540), '/t/v7/bld/15/9269/12540.json');
 });
 

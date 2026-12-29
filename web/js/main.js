@@ -41,7 +41,7 @@ import { AirportSurfaces } from './airport.js';   // runway, taxiways, apron, he
 
 const $ = (s) => document.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const BASE = baseUrl(location.href);   // works under any sub-path (GitHub Pages: /avioweave-sim/)
+const BASE = baseUrl(location.href);   // works under any sub-path (GitHub Pages: /sim/)
 
 const DEFAULTS = { detail: 'high', view: 45, exag: 1.0, tod: 14, fog: true, snap: false, labels: true, minimap: true, touch: 'auto',
   night: false, objects: true, inferredStops: false, inferredWires: false, tint: false, treeDate: '', treeSnow: false, holidayLights: true,
@@ -296,7 +296,7 @@ class App {
     $('.landing .lede').textContent = 'All of Warren County, Virginia in 3D, built only from openly licensed public data: USGS elevation, '
       + 'OpenStreetMap roads and rail, Overture building footprints, NHD rivers and open tree data. Tiles stream in around you '
       + 'as you go. This static demo has no aerial photos yet: the ground is shaded from height and slope.';
-    const fine = $('.landing .fine'); if (fine) fine.textContent = 'Data credits and licenses are in Credits. Source: github.com/lewismoten/avioweave-sim';
+    const fine = $('.landing .fine'); if (fine) fine.textContent = 'Data credits and licenses are in Credits. Source: github.com/avioweave/sim';
     const mm = $('#settingsForm [name=minimap]'); if (mm) mm.closest('label').hidden = true;
   }
 

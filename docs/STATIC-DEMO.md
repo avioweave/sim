@@ -1,14 +1,14 @@
 # Static demo (GitHub Pages)
 
-A server-free copy of the sim runs at https://lewismoten.github.io/avioweave-sim/ from plain files on the
-`gh-pages` branch of github.com/lewismoten/avioweave-sim. It streams the same PTiles as the live sim, built from
+A server-free copy of the sim runs at https://avioweave.github.io/sim/ from plain files on the
+`gh-pages` branch of github.com/avioweave/sim. It streams the same PTiles as the live sim, built from
 openly licensed inputs only. Phase 0 of the public demo: no aerial photos yet.
 
 ## How the client knows
 
 `web/js/sitemode.js` (tests: `tests/js/sitemode.test.mjs`):
 
-- `baseUrl(location.href)` is the page's directory (`/avioweave-sim/` on Pages, `/` on the live server). Every
+- `baseUrl(location.href)` is the page's directory (`/sim/` on Pages, `/` on the live server). Every
   data and tile URL is that base plus a relative path from the manifest, so the site works under any sub-path.
 - `isStatic(manifest, search)`: static when the manifest says `"static": true` or has no `tex` layer. `?static=1`
   forces it on the live server (for testing), `?static=0` turns it off.
@@ -58,7 +58,7 @@ sources (OpenStreetMap and Overture under ODbL with attribution) and the held on
 `tools/public/publish-pages.sh` (branch `tools/publish-public`): exports the code through the same scrub as the
 public repo, uses `web/` as the site root, adds `data/` and `t/<version>/` from the static tile set and a
 `.nojekyll`, runs `tools/public/scan.py` over the whole site, then commits and pushes `gh-pages` and turns Pages on.
-`--site DIR` only writes the site to a directory (serve it under `/avioweave-sim/` to test locally).
+`--site DIR` only writes the site to a directory (serve it under `/sim/` to test locally).
 
-Browser check: `NODE_PATH=... node tests/browser/pages-smoke.js https://lewismoten.github.io/avioweave-sim/ <out>`
+Browser check: `NODE_PATH=... node tests/browser/pages-smoke.js https://avioweave.github.io/sim/ <out>`
 (static mode, terrain from the sub-path, no server requests, no errors, car and plane spawn, three screenshots).

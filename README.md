@@ -12,7 +12,7 @@ cut into Web Mercator `z/x/y` tiles and loaded only around the camera, so the wh
 Warren County is the worked example: every name, landmark and event in the code today is from Warren County and the
 town of Front Royal. Pointing it at another county takes some work (see "Another county" below).
 
-> **Live demo: https://lewismoten.github.io/avioweave-sim/** (desktop Chrome, Edge, Firefox or Safari with WebGL).
+> **Live demo: https://avioweave.github.io/sim/** (desktop Chrome, Edge, Firefox or Safari with WebGL).
 > It is a static copy on GitHub Pages: no server, about 80 MB of tiles built only from openly licensed data, streamed
 > as you move. It has no aerial photos yet (the ground is shaded from height and slope), no minimap and no paper-street
 > markings; [docs/STATIC-DEMO.md](docs/STATIC-DEMO.md) lists what differs and why. The tiles live on the `gh-pages`
@@ -52,7 +52,7 @@ You need Python 3 (tested with 3.14; the server uses only the standard library, 
 JS tests, and the tile data.
 
 ```sh
-git clone https://github.com/lewismoten/avioweave-sim.git
+git clone https://github.com/avioweave/sim.git
 cd avioweave-sim
 cp .env.example .env            # edit the paths; .env is gitignored
 # build the data first: docs/GETTING-DATA.md (terrain, objects, trees, bridges, manifest)
@@ -101,21 +101,21 @@ means editing those places by hand. [docs/GETTING-DATA.md](docs/GETTING-DATA.md#
 
 AvioWeave Sim uses two AvioWeave libraries unchanged (`web/vendor/`, each with its `VERSION.md` and MIT `LICENSE`):
 
-- [avioweave-instrument-panel](https://github.com/lewismoten/avioweave-instrument-panel)
-- [avioweave-multi-panel](https://github.com/lewismoten/avioweave-multi-panel)
+- [avioweave-instrument-panel](https://github.com/avioweave/instrument-panel)
+- [avioweave-multi-panel](https://github.com/avioweave/multi-panel)
 
-More of the family: [yoke](https://github.com/lewismoten/avioweave-yoke),
-[throttle quadrant](https://github.com/lewismoten/avioweave-throttle-quadrant),
-[rudder pedals](https://github.com/lewismoten/avioweave-rudder-pedals),
-[HOTAS](https://github.com/lewismoten/avioweave-hotas),
-[switch panel](https://github.com/lewismoten/avioweave-switch-panel),
-[radio panel](https://github.com/lewismoten/avioweave-radio-panel),
-[cockpit](https://github.com/lewismoten/avioweave-cockpit),
-[hangar](https://github.com/lewismoten/avioweave-hangar),
-[liveries](https://github.com/lewismoten/avioweave-liveries),
-[radio chatter](https://github.com/lewismoten/avioweave-radio-chatter),
-[terrain](https://github.com/lewismoten/avioweave-terrain) (a pilot that turns free aerial imagery into material maps),
-[ground school](https://github.com/lewismoten/avioweave-ground-school).
+More of the family: [yoke](https://github.com/avioweave/yoke),
+[throttle quadrant](https://github.com/avioweave/throttle-quadrant),
+[rudder pedals](https://github.com/avioweave/rudder-pedals),
+[HOTAS](https://github.com/avioweave/hotas),
+[switch panel](https://github.com/avioweave/switch-panel),
+[radio panel](https://github.com/avioweave/radio-panel),
+[cockpit](https://github.com/avioweave/cockpit),
+[hangar](https://github.com/avioweave/hangar),
+[liveries](https://github.com/avioweave/liveries),
+[radio chatter](https://github.com/avioweave/radio-chatter),
+[terrain](https://github.com/avioweave/terrain) (a pilot that turns free aerial imagery into material maps),
+[ground school](https://github.com/avioweave/ground-school).
 
 ## License and credits
 
