@@ -33,6 +33,10 @@ as the graphics improve.
 - **Vehicles:** a car with a follow camera, a high-wing trainer airplane from the county airport, a train on the real
   rail line, a canoe on the Shenandoah forks, a stern-wheel steamboat, and a free map view (trackpad-first pan, orbit
   and pinch zoom).
+- **Your own controls:** keys, game controllers and USB flight hardware (yoke, rudder pedals, throttle quadrant,
+  HOTAS, panels) come from [AvioWeave Controls](https://avioweave.github.io/controls/), per vehicle type; a cockpit
+  config from the [cockpit designer](https://avioweave.github.io/cockpit-designer/) sets the cockpit view
+  ([docs/CONTROLS.md](docs/CONTROLS.md)).
 - **Terrain** from USGS 3DEP elevation (10 m county-wide, 1 m downtown), level of detail that follows the camera,
   aerial imagery draped on it (Virginia VBMP, through a bounded local cache) or, without photos (the public demo),
   ground material classes from [AvioWeave maps](https://github.com/avioweave/maps) cells (Settings > Ground).
@@ -105,8 +109,10 @@ means editing those places by hand. [docs/GETTING-DATA.md](docs/GETTING-DATA.md#
 
 All AvioWeave libraries: https://github.com/avioweave and https://avioweave.github.io/
 
-AvioWeave Sim uses three AvioWeave libraries unchanged (`web/vendor/`, each with its `VERSION.md` and MIT `LICENSE`):
+AvioWeave Sim uses four AvioWeave libraries unchanged (`web/vendor/`, each with its `VERSION.md` and MIT `LICENSE`):
 
+- [avioweave-controls](https://github.com/avioweave/controls) (keys, game controllers and USB flight hardware per
+  vehicle type, set up at https://avioweave.github.io/controls/; it brings the device libraries it reads hardware with)
 - [avioweave-instrument-panel](https://github.com/avioweave/instrument-panel)
 - [avioweave-multi-panel](https://github.com/avioweave/multi-panel)
 - [avioweave-railroad](https://github.com/avioweave/railroad) (the track, rail bridges, switches, bumping posts and
@@ -133,7 +139,8 @@ Code: MIT, see [LICENSE](LICENSE). Copyright (c) 2026 Lewis Moten.
 Bundled third-party and sibling code:
 
 - three.js r187, MIT (`web/vendor/three/LICENSE`).
-- AvioWeave Flight Instrument Panel, Multi Panel and Railroad, MIT (Lewis Moten).
+- AvioWeave Controls (with the device libraries it vendors), Flight Instrument Panel, Multi Panel and Railroad, MIT
+  (Lewis Moten).
 - Calliope Run steamboat, from Lewis Moten's Kognabo project, made with AI assistance, MIT (same as this repo)
   (`web/vendor/calliope-boat/`).
 - Santa voice clips: Freesound recordings released under CC0 1.0 by metaepitome (sound 331333) and Cloud-10 (sound

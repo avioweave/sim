@@ -1,5 +1,24 @@
 # Controls
 
+## Your own keys and USB controllers (AvioWeave Controls)
+
+Keys, game controllers and USB flight hardware (yoke, rudder pedals, throttle quadrant, HOTAS, lever box, knob,
+switch and radio panels, other joysticks) come from [AvioWeave Controls](https://avioweave.github.io/controls/):
+set them up there, per vehicle type, and the sim uses them (same browser, same site; the setup is saved in the
+browser). The defaults below are Controls' defaults for each vehicle (plane = light single, train = diesel
+locomotive). Controls can also export and import the setup as a file, or one controller's bindings.
+
+- A USB device the browser has been allowed to use once (in Controls, *Add device*) connects by itself in the sim.
+  The multi panel and the instrument panel keep the sim's own panel code (sections below).
+- **Cockpit view:** when a cockpit config from the [cockpit designer](https://avioweave.github.io/cockpit-designer/)
+  (*Export* > *Pilot view*) was imported in Controls for the vehicle, C's cockpit camera uses its eye point, look
+  direction and field of view, and the look actions (numpad, the HOTAS hat) turn the head within its limits;
+  numpad 5 recenters. Without one the sim keeps its built-in cockpit camera.
+- **Train:** W/S move the throttle one notch (0-8); ; and ' apply and release the train brake, [ and ] the
+  locomotive brake, Space is the emergency brake, X moves the reverser (the train turns around once stopped),
+  A/D or Q/E pick the way at the next switch.
+- `?controls=0` in the URL turns Controls off and brings back the built-in keys listed below.
+
 ## Everywhere
 
 | Action | Keyboard / mouse | Touch (iPad) |
