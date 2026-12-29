@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { Route, RouteRibbon, stripGeometry } from '../routes.js';
 import { ballastTextures, tieTexture } from './textures.js';
+import { trackLook, trafficAllowed, activityLabel } from './usage.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const GAUGE = 1.435, RAIL_OFF = 0.7175 + 0.035;
@@ -77,7 +78,9 @@ export class RailNet {
   }
 
   isMain(id) { const e = this.edges.get(id); return !e.service; }
-  label(id) { const e = this.edges.get(id); return (e.service ? e.service : e.usage === 'branch' ? 'branch' : 'main') + (e.review ? ' (detected, unverified)' : ''); }
+  label(id) { const e = this.edges.get(id); return (e.service ? e.service : e.usage === 'branch' ? 'branch' : 'main') + (e.review ? ' (detected, unverified)' : '') + activityLabel(e); }
+  // may generated (non-player) traffic use this track? Not disused or unverified track unless asked (usage.js)
+  trafficOk(id, opts) { return trafficAllowed(this.edges.get(id), opts); }
 
   // the edge to continue on after arriving at node via edge `from`; facing switches use the current lining
   next(node, from) {
@@ -210,7 +213,8 @@ export class TrackPath {
 
 // --------------------------------------------------------------------------------------------- drawing
 // cross-section ribbon with UVs: prof(i) -> [[offset (+ = left), y, shade], ...] across the track at point i
-function profileGeometry(r, i0, i1, prof, uvScale = 1.6) {
+function profileGeometry(r, i0, i1, prof, uvScale = 1.6, tint = null) {
+  const [tr, tg, tb] = tint || [1, 1, 1];
   const pos = [], uv = [], col = [], idx = [];
   let cols = 0;
   for (let i = i0; i <= i1; i++) {
@@ -226,7 +230,7 @@ function profileGeometry(r, i0, i1, prof, uvScale = 1.6) {
       if (k) u += Math.hypot(o - P[k - 1][0], y - P[k - 1][1]);
       pos.push(r.e[i] + nx * o, y, -(r.no[i] + ny * o));
       uv.push(u / uvScale, r.s[i] / uvScale);
-      col.push(sh, sh * 0.98, sh * 0.95);
+      col.push(sh * tr, sh * 0.98 * tg, sh * 0.95 * tb);
     }
   }
   for (let row = 0; row < i1 - i0; row++) for (let k = 0; k < cols - 1; k++) {
@@ -255,24 +259,31 @@ function trackMats() {
   return TRACK_MATS;
 }
 const PLATE = new THREE.BoxGeometry(0.2, 0.035, 0.38);
+// rail materials for a track look (usage.js), one pair per look
+const LOOK_MATS = new Map();
+function lookMats(look) {
+  if (!LOOK_MATS.has(look)) LOOK_MATS.set(look, { rail: new THREE.MeshLambertMaterial({ color: look.rail }), railTop: new THREE.MeshLambertMaterial({ color: look.railTop }) });
+  return LOOK_MATS.get(look);
+}
 
 // one streamed piece of track: ballast with sloped shoulders and a darker oil/rust band between the rails (or no
 // ballast on an open-deck bridge), rails, wood ties with grain and age variation, tie plates; ties and plates are
 // only shown within ~450 m (RailLayer toggles them)
-function trackChunk(ctx, r, i0, i1, onBridge) {
+function trackChunk(ctx, r, i0, i1, onBridge, look = null) {
   const grp = new THREE.Group();
   const TM = trackMats();
+  const RM = look ? lookMats(look) : { rail: M.rail, railTop: M.railTop };
   const y = (i) => r.h[i];
   if (!onBridge) {
     const gl = (i, o) => Math.min(y(i) - 0.6, ctx.terrain.height(r.e[i] + o * 0, r.no[i], y(i) - 3.5) - 0.3);
     grp.add(new THREE.Mesh(profileGeometry(r, i0, i1, (i) => {
       const h = y(i), g = gl(i, 0);
       return [[6.5, g, 0.78], [3.3, h - 0.45, 0.9], [1.75, h + 0.15, 1.0], [0.72, h + 0.18, 0.72], [-0.72, h + 0.18, 0.72], [-1.75, h + 0.15, 1.0], [-3.3, h - 0.45, 0.9], [-6.5, g, 0.78]];
-    }), TM.ballast));
+    }, 1.6, look && look.ballast), TM.ballast));
   }
   for (const off of [RAIL_OFF, -RAIL_OFF]) {
-    grp.add(new THREE.Mesh(stripGeometry(r, i0, i1, off + 0.036, off - 0.036, (i) => y(i) + 0.43, 0x8e8f92), M.railTop));
-    grp.add(new THREE.Mesh(stripGeometry(r, i0, i1, off + 0.07, off - 0.07, (i) => y(i) + 0.3, 0x8e8f92), M.rail));
+    grp.add(new THREE.Mesh(stripGeometry(r, i0, i1, off + 0.036, off - 0.036, (i) => y(i) + 0.43, 0x8e8f92), RM.railTop));
+    grp.add(new THREE.Mesh(stripGeometry(r, i0, i1, off + 0.07, off - 0.07, (i) => y(i) + 0.3, 0x8e8f92), RM.rail));
   }
   const step = onBridge ? 0.6 : 0.65;
   const ns = Math.max(1, Math.floor((r.s[i1] - r.s[i0]) / step));
@@ -516,7 +527,8 @@ export class RailLayer {
     this.ribbons = [];
     for (const e of net.edges.values()) {
       const br = !!net.bridgeOf.get(e.id);
-      const rb = new RouteRibbon(e.route, (r, i0, i1) => trackChunk(ctx, r, i0, i1, br), { chunk: 24, radius: this.radius });
+      const look = trackLook(e);
+      const rb = new RouteRibbon(e.route, (r, i0, i1) => trackChunk(ctx, r, i0, i1, br, look), { chunk: 24, radius: this.radius });
       this.ribbons.push(rb);
       this.group.add(rb.group);
     }

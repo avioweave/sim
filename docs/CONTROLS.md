@@ -101,6 +101,11 @@ The minimap shows the tracks around the train, the path ahead (yellow) and the n
 lined, red = the other leg). Newly detected tracks that nobody has confirmed yet are left out; add `?rail=all` to the
 URL to drive them too (shown dashed orange on the minimap and labelled "detected, unverified").
 
+Manual corrections in the track graph (avioweave-terrain 0.5.0) add or remove track, set bumping posts and record how
+much a track is used (`activity`: active, light, disused, unknown). Disused and lightly used track stays drivable;
+`web/js/rail/usage.js` draws it with rustier rails and darker, weedier ballast and keeps generated (non-player)
+traffic off disused and unverified track (`railnet.trafficOk(id)`).
+
 ## Canoe
 
 | Action | Keyboard | Touch |

@@ -152,7 +152,7 @@ def main():
                           "service": SERVICE.get(typ), "usage": "branch" if typ == "branch" else ("main" if typ == "main" else None),
                           "name": e.get("name"), "bridge": bool(is_bridge), "source": e["source"], "confidence": e.get("confidence"),
                           "review": bool(e.get("review")), "parallel_group": e.get("parallel_group"), "yard": e.get("yard"),
-                          "track": e.get("track"),
+                          "track": e.get("track"), "activity": e.get("usage"), "observed": bool(e.get("observed")),
                           "pts": [[r1(a), r1(b), round(float(z), 2)] for (a, b), z in zip(pts, h)], "len": r1(s[-1])})
     E = {e["id"]: e for e in out_edges}
     inc = defaultdict(list)
@@ -244,7 +244,8 @@ def main():
         eid, end = lst[0]
         border = bool(kinds[nid].get("border")) or nid.startswith("b") or county.buffer(800).exterior.distance(Point(pos[nid])) < 150
         ends.append({"node": nid, "edge": eid, "atA": end == 0, "at": [r1(pos[nid][0]), r1(pos[nid][1])],
-                     "type": "border" if border else "stub", "inset": 15.0 if border else 5.0})
+                     "type": "border" if border else "stub", "inset": 15.0 if border else 5.0,
+                     "bumper": bool(kinds[nid].get("bumper"))})
     crossings = []
     for x in g["crossings"]:
         e, n = C.enu(x["lat"], x["lon"])
@@ -261,13 +262,15 @@ def main():
              "by_type": dict(Counter(e["type"] for e in out_edges)),
              "by_source": {k: round(sum(e["len"] for e in out_edges if e["source"] == k) / 1000, 2) for k in set(e["source"] for e in out_edges)},
              "review": sum(1 for e in out_edges if e["review"]),
+             "by_activity": dict(Counter(e["activity"] for e in out_edges if e.get("activity"))),
+             "observed": sum(1 for e in out_edges if e["observed"]), "corrections": len((g.get("corrections") or {}).get("applied", [])),
              "switches": len(switches), "switches_detected": sum(1 for s in switches if s["placed_by"] == "detected"),
              "switches_osm_tagged": sum(1 for s in switches if s["tagged"]), "diamonds": len(diamonds),
              "bridges": len(bridges), "yards": len(yards), "ends_border": sum(1 for x in ends if x["type"] == "border"),
              "ends_stub": sum(1 for x in ends if x["type"] == "stub"),
              "river_bridges": [(b["over"], b["length"], b["structure"]) for b in bridges if "River" in b["over"]]}
     doc = {"source": "avioweave-terrain track graph: OpenStreetMap contributors (ODbL) and FRA North American Rail Network "
-                     "(public domain) tracks, checked against USDA NAIP imagery; newly detected tracks are flagged review",
+                     "(public domain) tracks, checked against USDA NAIP imagery, plus manual corrections measured on NAIP; newly detected tracks are flagged review",
            "graph": {"generator": g.get("generator"), "built_utc": g.get("built_utc"), "naip_year": g.get("imagery", {}).get("naip_year")},
            "stats": stats, "nodes": nodes, "edges": out_edges, "switches": switches, "diamonds": diamonds, "bridges": bridges,
            "ends": ends, "crossings": crossings, "yards": yards}

@@ -130,3 +130,32 @@ test('dead end at the edge of the modelled area', { skip: !have && 'no railnet.j
   assert.ok(de && de.type === 'border', 'border end ahead');
   assert.ok(de.stopS < p.route.length && de.stopS > p.route.length - 30, 'stop point just inside the end');
 });
+
+test('track activity: disused looks rusty and is kept out of generated traffic, the player can still drive it', async () => {
+  const { trackLook, trafficAllowed, activityLabel } = await import('../../web/js/rail/usage.js');
+  assert.equal(trackLook({ activity: 'active' }), null);
+  assert.equal(trackLook({}), null);
+  const d = trackLook({ activity: 'disused' });
+  assert.ok(d && d.ballast.every((v) => v < 1) && d.rail !== undefined);
+  assert.equal(trafficAllowed({ activity: 'disused' }), false);
+  assert.equal(trafficAllowed({ activity: 'disused' }, { disused: true }), true);
+  assert.equal(trafficAllowed({ activity: 'light' }), true);
+  assert.equal(trafficAllowed({ activity: 'unknown' }), true);
+  assert.equal(trafficAllowed({ review: true }), false);
+  assert.equal(activityLabel({ activity: 'disused' }), ' (disused)');
+});
+
+test('corrections: Baugh Drive spur ends at bumpers and the main-line crossover east of the spur has a switch on each track', { skip: !have && 'no railnet.json' }, () => {
+  const net = load();
+  const doc = net.doc;
+  if (!doc.stats.corrections) return;          // railnet.json built from a graph without corrections
+  for (const node of ['o11405934583', 'o1055878562']) {
+    const end = net.endAt.get(node);
+    assert.ok(end && end.bumper && end.type === 'stub', `bumper at ${node}`);
+  }
+  const xo = 'o385304104-0';
+  const sws = [...net.switches.values()].filter((s) => s.legs.includes(xo) || s.trunk === xo);
+  assert.equal(sws.length, 2, 'two switches on the crossover');
+  // a train on the crossover can leave onto either parallel track (it is a crossover, not a dead end)
+  assert.notEqual(net.edges.get(xo).a, net.edges.get(xo).b);
+});

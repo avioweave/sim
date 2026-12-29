@@ -16,8 +16,9 @@ town of Front Royal. Pointing it at another county takes some work (see "Another
 
 > **Live demo: https://avioweave.github.io/sim/** (desktop Chrome, Edge, Firefox or Safari with WebGL).
 > It is a static copy on GitHub Pages: no server, about 80 MB of tiles built only from openly licensed data, streamed
-> as you move. It has no aerial photos yet (the ground is shaded from height and slope), no minimap and no paper-street
-> markings; [docs/STATIC-DEMO.md](docs/STATIC-DEMO.md) lists what differs and why. The tiles live on the `gh-pages`
+> as you move. It has no aerial photos: the ground is drawn per material class (grass, forest, fields, pavement, water)
+> from the [AvioWeave maps](https://github.com/avioweave/maps) cells, loaded from https://avioweave.github.io/maps/
+> ([docs/MATERIAL-GROUND.md](docs/MATERIAL-GROUND.md)). It has no minimap and no paper-street markings; [docs/STATIC-DEMO.md](docs/STATIC-DEMO.md) lists what differs and why. The tiles live on the `gh-pages`
 > branch, not in `main`. To run the full sim locally, build the data with [docs/GETTING-DATA.md](docs/GETTING-DATA.md).
 
 ## What it looks like today
@@ -33,7 +34,8 @@ as the graphics improve.
   rail line, a canoe on the Shenandoah forks, a stern-wheel steamboat, and a free map view (trackpad-first pan, orbit
   and pinch zoom).
 - **Terrain** from USGS 3DEP elevation (10 m county-wide, 1 m downtown), level of detail that follows the camera,
-  aerial imagery draped on it (Virginia VBMP, through a bounded local cache).
+  aerial imagery draped on it (Virginia VBMP, through a bounded local cache) or, without photos (the public demo),
+  ground material classes from [AvioWeave maps](https://github.com/avioweave/maps) cells (Settings > Ground).
 - **Roads** draped on the ground with lanes, one-way arrows and surface from OpenStreetMap, bridge decks and grade
   separations (FHWA NBI, FRA crossings, lidar profiles), and "paper streets" (planned roads) shown as graded dirt.
 - **Buildings** extruded with lidar or Overture heights; procedural window lighting at night.
@@ -118,7 +120,8 @@ More of the family: [yoke](https://github.com/avioweave/yoke),
 [hangar](https://github.com/avioweave/hangar),
 [liveries](https://github.com/avioweave/liveries),
 [radio chatter](https://github.com/avioweave/radio-chatter),
-[terrain](https://github.com/avioweave/terrain) (a pilot that turns free aerial imagery into material maps),
+[terrain](https://github.com/avioweave/terrain) (turns free aerial imagery into material maps),
+[maps](https://github.com/avioweave/maps) (the material cells the demo's ground is drawn from),
 [ground school](https://github.com/avioweave/ground-school).
 
 ## License and credits
