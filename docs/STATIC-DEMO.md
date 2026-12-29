@@ -45,7 +45,7 @@ live data dir. It runs the normal builders against a shim input dir (see the mod
 | vec water, labels | USGS NHD; OSM places, peaks, viewpoints, notable public places; GNIS positions; NBI bridges. No county boat landings or trailheads, no OSM `place=isolated_dwelling` / `farm` names | + county boat landings, trailheads |
 | bld | Overture buildings (OpenStreetMap + Microsoft ML Buildings), heights from USGS lidar downtown, else Overture, else size estimates | VGIN footprints |
 | brg | bridge and grade-separation spans along the OSM roads and rail (OSM bridge tags, NBI, FRA, NHD) | same rules along county centrelines |
-| flora, furn, wire, tall | live tiles, unchanged (NLCD, FIA, CDL, NHD, OSM, Overture, FAA, FCC, FRA, HIFLD, VIIRS; `HELD_SOURCES` already excluded) | — |
+| flora, furn, wire, tall | live tiles (NLCD, FIA, CDL, NHD, OSM, Overture, FAA, FCC, FRA, HIFLD, VIIRS; `HELD_SOURCES` already excluded), hardlinked from the live version (this branch's, else the newest live one); the `approach` step then tops or cuts the flora trees above FRR's approach surfaces (`build/approach_clear.py`, docs/AIRPORT.md), rewriting only the tiles it changes | — |
 | routes | rail (OSM), rivers (NHD), car tour on OSM roads, runway (OSM) | car tour on county centrelines |
 | airport surfaces | `build/airport.py`: runway 10/28 painted to FAA AC 150/5340-1M (FAA NASR size and marking type), OSM taxiways, apron, helipads (docs/AIRPORT.md) | same file (not built on the live data dir yet) |
 

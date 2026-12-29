@@ -2,8 +2,10 @@
 
     COUNTY_SIM_STATIC=<scratch dir> .venv/bin/python build/static_site.py [step ...]
 
-Steps (default: all, in this order): src, data, vec, bld, privacy, routes, airport, terrain, brg, cuts, manifest,
-report. `airport` = build/airport.py (runway, taxiways, apron from OSM aeroway + FAA NASR runway size).
+Steps (default: all, in this order): src, data, approach, vec, bld, privacy, routes, airport, terrain, brg, cuts,
+manifest, report. `airport` = build/airport.py (runway, taxiways, apron from OSM aeroway + FAA NASR runway size).
+`approach` = build/approach_clear.py on the linked flora: trees above FRR's runway approach surfaces are topped or cut
+(AC 150/5300-13B Table 3-2), so the live flora can lag behind without the static demo burying the runway on final.
 
 The live build reads two inputs with silent reuse terms: Warren County GIS E911 road centrelines (vec roads, car
 tour, bridge and grade-separation spans, terrain cuts) and VGIN building footprints (bld). This script builds the
@@ -43,6 +45,19 @@ SRC = os.path.join(OUT, "src")
 DATA = os.path.join(OUT, "data")
 PY = os.environ.get("COUNTY_SIM_PY", sys.executable)
 V = C.TILES_VERSION
+
+
+def live_version():
+    """Live tile version to hardlink from: COUNTY_SIM_LIVE_TILES, else this branch's version if the live data dir has
+    it, else the newest live version (a version bump lands here before the live data dir is rebuilt)."""
+    v = os.environ.get("COUNTY_SIM_LIVE_TILES")
+    if v:
+        return v
+    root = os.path.join(LIVE_DATA, "tiles")
+    if os.path.isdir(os.path.join(root, V)):
+        return V
+    have = [d for d in os.listdir(root) if re.fullmatch(r"v\d+", d)]
+    return max(have, key=lambda d: int(d[1:]))
 
 CLEAN_RAW = ["county-boundary", "nbi-bridges", "nhd-areas", "nhd-flowlines", "nhd-waterbodies", "osm", "snp-boundary"]
 EMPTY_RAW = ["boat-landings", "trailheads"]
@@ -135,12 +150,12 @@ def step_data():
         dst = os.path.join(tiles, layer)
         if os.path.exists(dst):
             shutil.rmtree(dst)
-        subprocess.run(["cp", "-al", os.path.join(LIVE_DATA, "tiles", V, layer), dst], check=True)
+        subprocess.run(["cp", "-al", os.path.join(LIVE_DATA, "tiles", live_version(), layer), dst], check=True)
     for layer in ("vec", "bld", "brg"):
         d = os.path.join(tiles, layer)
         if os.path.exists(d):
             shutil.rmtree(d)
-    print("data", tiles)
+    print("data", tiles, "(layers linked from live", live_version() + ")")
 
 
 def env():
@@ -301,6 +316,8 @@ def step_report():
 STEPS = {
     "src": step_src,
     "data": step_data,
+    "approach": lambda: run("build/approach_clear.py", os.path.join(DATA, "tiles", V, "flora"),
+                            "--json", os.path.join(OUT, "approach-clear.json")),
     "vec": lambda: run("build/layers.py", "vec"),
     "bld": lambda: run("build/layers.py", "bld"),
     "privacy": step_privacy,

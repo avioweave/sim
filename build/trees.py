@@ -7,7 +7,8 @@ Where trees stand
   Trees never stand inside Overture building footprints (ODbL / CDLA-Permissive-2.0); roads are kept clear in the
   client (as before). Runways (+ ~75 m each side, ~300 m past each end), taxiways, aprons, helipads and the
   aerodrome's non-wooded infield are kept clear from OSM aeroway=* and FAA runway outlines (build/aeroway_clear.py,
-  FAA AC 150/5300-13B object free areas, approximated).
+  FAA AC 150/5300-13B object free areas, approximated). Beyond FRR's runway ends, trees taller than the AC 150/5300-13B
+  Table 3-2 approach surface (20:1) are topped under it or cut (build/aeroway_clear.py approach_filter).
 Which species
   USDA NASS Cropland Data Layer 2024 (public domain; NLCD forest classes deciduous / evergreen / mixed, developed,
   pasture), USGS 3DEP terrain (elevation, slope, aspect, topographic position), USGS NHD flowlines (river corridors),
@@ -365,6 +366,8 @@ def main():
     ends = np.r_[starts[1:], len(order)]
     total = kept = nbytes = 0
     counts = {}
+    surfs = AC.approach_surfaces(inv.transform)
+    appr = {"removed": {}, "capped": {}}
     for s0, s1 in zip(starts, ends):
         ii = order[s0:s1]
         X, Y = int(tX[ii[0]]), int(tY[ii[0]])
@@ -385,6 +388,12 @@ def main():
         rec["fl"] = fl[ii]
         rec["prop"] = np.clip(prop[ii], 0, 65535).astype(np.uint16)
         rec = np.sort(rec, order=["y", "x"])
+        # runway approach surfaces: top or cut trees that stand above them (build/aeroway_clear.py), on the quantised
+        # records so build/approach_clear.py on an older tile set gives the same bytes
+        rec, st = AC.approach_filter(rec, X, Y, surfs, inv.transform, Z)
+        for kk in ("removed", "capped"):
+            for e_, v_ in st[kk].items():
+                appr[kk][e_] = appr[kk].get(e_, 0) + v_
         b = rec.tobytes()
         C.write_bytes(os.path.join(out_root, str(Z), str(X), f"{Y}.bin"), b)
         kept += len(rec)
@@ -397,6 +406,8 @@ def main():
             "species_counts": dict(sorted(counts.items(), key=lambda kv: -kv[1])),
             "osm_trees": len(osm_trees), "osm_tree_row_points": osm_rows,
             "aeroway_cleared": n_aero, "aeroway_features": az["features"],
+            "approach_surface": AC.APPROACH_SURFACE["source"], "approach_removed": appr["removed"],
+            "approach_capped": appr["capped"],
             "sources": ["NLCD Tree Canopy Cover 2021 (USFS/MRLC, public domain)", "USDA NASS CDL 2024 (public domain)",
                         "USGS 3DEP DEM (public domain)", "USGS NHD (public domain)",
                         "USFS FIA DataMart (public domain)", "OpenStreetMap (ODbL 1.0)",

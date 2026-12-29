@@ -43,6 +43,30 @@ use the Figure A-6 rectangles with square corners (no chamfers).
 - Settings: "Airport runway, taxiways and apron (painted)"; `?airport=0` / `?airport=1` override. It draws over the
   aerial photo too (opaque paint); turn it off there to see the photo.
 
+## Approach clearing (trees under the approach surfaces)
+
+On a 3 degree final the runway hid behind flora trees beyond each end (the tree clear zone stopped 300 m past the
+end). `build/aeroway_clear.py` now tops or cuts every tree that stands above the runway's approach surface, the way an
+airport clears obstructions, and leaves the trees below it.
+
+| What | Value | Source |
+|---|---|---|
+| Runway category | small airplanes (gross weight 12,500 lb), FAR Part 77 code A(V) (utility, visual) at both ends, 3 degree VGSI, TCH 16 ft | FAA NASR effective 2026-12-24, `APT_RWY.csv` `GROSS_WT_SW`, `APT_RWY_END.csv` `FAR_PART_77_CODE`, `VISUAL_GLIDE_PATH_ANGLE`, `THR_CROSSING_HGT` |
+| Surface | Table 3-2 "Visual Approach Surfaces", Surface 2 ("small airplanes with approach speeds of 50 knots or more"): A = 250 ft (76 m) width at the threshold, B = 700 ft (213 m) outer width, C = 2,250 ft (686 m) flare length, D = 2,750 ft (838 m) further length, slope 20:1; begins at the threshold (note 1) at the threshold elevation (Figure 3-3) | FAA AC 150/5300-13B Chg 1 (Airport Design, 8/16/2024 with errata), Table 3-2 and Figure 3-5, page 3-12 |
+| Threshold elevations | runway 10: 693.0 ft (211.23 m), runway 28: 703.5 ft (214.43 m) (the 3DEP DEM is 0.17 m lower at both) | NASR `RWY_END_ELEV` |
+| Rule | a tree whose top is above the surface is topped to the last 0.25 m step under it if that keeps >= 60 % and >= 6 m of its height, otherwise cut | sim choice; obstruction removal per AC 150/5300-13B Chg 1 paragraph 3.6.1 |
+| Soft edge | for 60 m beside the trapezoid the allowed height rises 1 m per 7 m sideways (the 7:1 of the 14 CFR 77.19(e) transitional surfaces), so the cut has no straight wall | look choice, not an AC requirement |
+
+Not used: Table 3-3 Surface 4 (non-precision / circling, 20:1, starts 200 ft out, 400 to 3,400 ft wide, 10,000 ft
+long). Runway 28 has non-precision markings, but NASR lists its Part 77 category as visual; switching is one constant
+(`APPROACH_SURFACE`). NASR also records each end's controlling obstacle (runway 10: a road 350 ft out, clearance
+slope 6:1; runway 28: a pole 1,382 ft out, 28:1); the sim draws neither.
+
+Counts on the flora tiles (live v7 -> v8, the static demo's set): above the plain trapezoid before 49 trees short of
+runway 10 (worst 20.4 m over) and 11 short of 28 (9.3 m); with the soft edge 97 and 13. After: runway 10 28 cut and
+69 topped, runway 28 13 topped, 0 trees and 0 client gap fillers above either surface (716 + 636 trees still stand
+under them). Five z15 tiles changed. (The 87 / 27 counted earlier came from a rougher 20:1 check, not this trapezoid.)
+
 ## Build and test
 
 ```sh
@@ -54,6 +78,11 @@ Tests: `tests/test_airport.py` (marking geometry; spawn points inside the runway
 centreline paint on the spawn line), `tests/js/airport.test.mjs` (merge, drape, re-drape, toggle),
 `tests/browser/airport.js <url> <out>` (draped lift, spawn on the runway for both ends, draw calls, toggle; shots on
 the runway, on short final to each end, overhead), and a check in `tests/browser/pages-smoke.js`.
+
+Approach clearing: `build/approach_clear.py <tiles>/<v>/flora [--count]` (also run by `build/static_site.py approach`
+and inside `build/trees.py`), `tests/test_approach_clear.py`, and `tests/browser/approach-final.js <url> <out>`
+(cockpit on a 3 degree final at 2, 1 and 0.5 NM to each end: share of the painted runway's pixels the trees leave
+visible, >= 95 %; overhead and oblique shots of each cleared approach).
 
 The live server gets the surfaces once `build/airport.py` and `build/manifest.py` run against the live data dir after
 this branch merges.

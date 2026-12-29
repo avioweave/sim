@@ -17,7 +17,7 @@ TILE_PX = 256
 K = math.pi / 180 * EARTH_R
 COS_REF = math.cos(math.radians(REF[0]))
 GRID = 65                          # terrain samples per tile side (64 cells)
-TILES_VERSION = "v7"               # bump when tile formats change (URLs are /t/<version>/...)
+TILES_VERSION = "v8"               # bump when tile formats change (URLs are /t/<version>/...)
 
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

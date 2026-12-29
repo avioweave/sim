@@ -9,6 +9,9 @@ trees across Front Royal-Warren County Airport. Every aeroway in our extracts no
   helipad            the pad polygon + HELIPAD_PAD_M, or HELIPAD_R_M around a pad mapped as a point
   aerodrome          the grass / infield inside the aerodrome boundary: no trees except where NLCD (via the CDL
                      forest classes) or OSM woods mark real woodland; the runway zones above still win there
+  approach surfaces  beyond FRR's runway ends, trees above the AC 150/5300-13B Table 3-2 approach surface (20:1)
+                     are topped under it or cut (approach_* below; applied per tile by build/trees.py and
+                     build/approach_clear.py)
 
 Numbers are approximations chosen generously, not survey values. Reference: FAA Advisory Circular 150/5300-13B,
 Airport Design (runway design standards, chapter 3 and the design standards matrix in its appendix). Roughly, for
@@ -181,6 +184,160 @@ def zones(proj, area=None, data_dir=None, sources=None):
     return {"hard": unary_union(hard) if hard else shapely.GeometryCollection(),
             "infield": unary_union(infield) if infield else shapely.GeometryCollection(),
             "runways": runways, "features": counts}
+
+
+# ---- approach surfaces (obstruction clearing on final approach) -------------------------------------------------
+# The fixed RUNWAY_END_M clear zone keeps the departure path open, but on a 3 degree final the runway still hid behind
+# trees standing past it (87 flora trees above a 20:1 slope short of runway 10, 27 short of 28). Real airports keep
+# the approach surface clear by cutting or topping trees that penetrate it (AC 150/5300-13B Chg 1, paragraph 3.6.1,
+# Standards item 1: "Visual runway (Table 3-2) approach surfaces are clear of obstacles"; Design Considerations item 2:
+# protect runway ends from "natural vegetation growth that could penetrate the approach surfaces"). Trees BELOW the surface stay, so the clearing follows the slope and the
+# terrain instead of a fixed stripe.
+#
+# Which surface: FAA NASR (effective 2026-12-24, APT_RWY / APT_RWY_END) lists FRR runway 10/28 at a 12,500 lb gross
+# weight (small airplanes), both ends FAR Part 77 category A(V) (utility, visual), 3 degree visual glide path,
+# runway 10 marking BSC (basic) and runway 28 NPI (non-precision). The matching row of AC 150/5300-13B Chg 1
+# Table 3-2 "Visual Approach Surfaces" is Surface 2, "Approach end of runways serving small airplanes with approach
+# speeds of 50 knots or more" (a light single approaches at ~60-70 kt):
+#   A = 250 ft (76 m)    width at the threshold (the surface begins at the threshold, Table 3-2 note 1)
+#   B = 700 ft (213 m)   outer width
+#   C = 2,250 ft (686 m) length over which the width flares from A to B
+#   D = 2,750 ft (838 m) further length at width B
+#   slope 20:1, starting at the threshold elevation (Figure 3-3)
+# Table 3-3 (Surface 4, 20:1, starts 200 ft out, 400 -> 3,400 ft wide, 10,000 ft long) applies to runway ends with
+# a circling or lateral-guidance instrument procedure; NASR's Part 77 code for runway 28 is visual, so the sim uses
+# Table 3-2 at both ends (APPROACH_SURFACE below is the one place to change that).
+FT = 0.3048
+APPROACH_SURFACE = {"source": "FAA AC 150/5300-13B Chg 1, Table 3-2, Surface 2",
+                    "a_ft": 250.0, "b_ft": 700.0, "c_ft": 2250.0, "d_ft": 2750.0, "slope": 20.0}
+# Soft edge: beside the trapezoid the allowed height rises 1 m per 7 m sideways (the 7:1 of the 14 CFR 77.19(e)
+# transitional surfaces) for FEATHER_M, so the cut fades into the woods instead of ending in a straight wall. This is
+# a look choice, not an AC 150/5300-13B requirement.
+TRANSITION_SLOPE = 7.0
+FEATHER_M = 60.0
+# A penetrating tree is topped (height capped just under the surface) when the topped tree keeps at least
+# CAP_MIN_SHARE of its height and CAP_MIN_M metres; otherwise it is removed (cut), as obstruction clearing does.
+CAP_MIN_M = 6.0
+CAP_MIN_SHARE = 0.6
+
+
+def approach_surfaces(proj, rwy=None):
+    """One dict per runway end: threshold (x, y) in projected metres, outward unit vector (ux, uy) pointing away from
+    the runway along the extended centreline, threshold elevation (m) and the APPROACH_SURFACE dimensions (m)."""
+    if rwy is None:
+        from airport import FAA_RWY as rwy
+    ends = rwy["ends"]
+    ids = list(ends)
+    xy = {}
+    for k in ids:
+        xs, ys = proj([ends[k]["lon"]], [ends[k]["lat"]])
+        xy[k] = (float(list(xs)[0]), float(list(ys)[0]))
+    s = APPROACH_SURFACE
+    out = []
+    for a, b in ((ids[0], ids[1]), (ids[1], ids[0])):
+        dx, dy = xy[a][0] - xy[b][0], xy[a][1] - xy[b][1]
+        L = math.hypot(dx, dy)
+        out.append({"runway": a, "x": xy[a][0], "y": xy[a][1], "ux": dx / L, "uy": dy / L,
+                    "elev_m": ends[a]["elev_ft"] * FT, "a": s["a_ft"] * FT, "b": s["b_ft"] * FT,
+                    "c": s["c_ft"] * FT, "d": s["d_ft"] * FT, "slope": s["slope"], "source": s["source"]})
+    return out
+
+
+def approach_ceiling(surfs, xs, ys, feather=True):
+    """Highest allowed object top (absolute metres) at each point; +inf outside every surface (and its feather).
+    Returns (ceiling, end index or -1, inside the trapezoid itself)."""
+    import numpy as np
+    xs, ys = np.asarray(xs, float), np.asarray(ys, float)
+    ceil = np.full(len(xs), np.inf)
+    which = np.full(len(xs), -1)
+    core = np.zeros(len(xs), bool)
+    for i, s in enumerate(surfs):
+        rx, ry = xs - s["x"], ys - s["y"]
+        d = rx * s["ux"] + ry * s["uy"]                       # along the extended centreline, away from the runway
+        lat = np.abs(-rx * s["uy"] + ry * s["ux"])           # sideways
+        hw = s["a"] / 2 + (s["b"] - s["a"]) / 2 * np.clip(d / s["c"], 0, 1)
+        z = s["elev_m"] + np.maximum(d, 0) / s["slope"]
+        along = (d >= 0) & (d <= s["c"] + s["d"])
+        inside = along & (lat <= hw)
+        lim = np.where(inside, z, np.inf)
+        if feather:
+            band = along & (lat > hw) & (lat <= hw + FEATHER_M)
+            lim = np.where(band, z + (lat - hw) / TRANSITION_SLOPE, lim)
+        better = lim < ceil
+        ceil = np.where(better, lim, ceil)
+        which = np.where(better, i, which)
+        core |= inside
+    return ceil, which, core
+
+
+def flora_dtype():
+    import numpy as np
+    return np.dtype([("x", "<u2"), ("y", "<u2"), ("g", "<i2"), ("h4", "u1"), ("cr", "u1"), ("sp", "u1"), ("fl", "u1"),
+                     ("prop", "<u2")])
+
+
+def record_lnglat(rec, X, Y, z=15):
+    """lng, lat of flora records in z15 tile (X, Y), from the quantised record position."""
+    import numpy as np
+    fx = X + rec["x"] / 65536.0
+    fy = Y + rec["y"] / 65536.0
+    lng = fx / 2 ** z * 360.0 - 180.0
+    lat = np.degrees(np.arctan(np.sinh(math.pi * (1 - 2 * fy / 2 ** z))))
+    return lng, lat
+
+
+def approach_filter(rec, X, Y, surfs, proj, z=15):
+    """Apply the approach-surface rule to one flora tile's records (works on the quantised values, so a fresh
+    build/trees.py run and build/approach_clear.py on an existing tile give the same bytes).
+
+    Returns (records kept, with topped heights, {"removed": {end: n}, "capped": {end: n}})."""
+    import numpy as np
+    stats = {"removed": {}, "capped": {}}
+    if len(rec) == 0:
+        return rec, stats
+    lng, lat = record_lnglat(rec, X, Y, z)
+    xs, ys = proj(lng, lat)
+    ceil, which, _ = approach_ceiling(surfs, np.asarray(xs), np.asarray(ys))
+    g = rec["g"].astype(np.float64) / 10.0
+    h = rec["h4"].astype(np.float64) / 4.0
+    allow = ceil - g                                          # allowed height above the tree's ground
+    pen = (g + h) > ceil
+    if not pen.any():
+        return rec, stats
+    h4cap = np.floor(np.clip(allow, 0, 63.75) * 4)            # highest 0.25 m step at or under the surface
+    cap = pen & (h4cap / 4.0 >= CAP_MIN_M) & (h4cap / 4.0 >= CAP_MIN_SHARE * h)
+    cut = pen & ~cap
+    out = rec.copy()
+    out["h4"] = np.where(cap, h4cap, out["h4"]).astype(np.uint8)
+    # a topped tree keeps a crown in proportion (never wider than 0.6 x its new height, as trees.py sizes them)
+    cr_max = np.floor(out["h4"] / 4.0 * 0.6 * 10).clip(5, 255)
+    out["cr"] = np.where(cap, np.minimum(out["cr"], cr_max), out["cr"]).astype(np.uint8)
+    for i, s in enumerate(surfs):
+        r = s["runway"]
+        stats["removed"][r] = int((cut & (which == i)).sum())
+        stats["capped"][r] = int((cap & (which == i)).sum())
+    return out[~cut], stats
+
+
+def approach_tiles(surfs, inv_proj, z=15):
+    """z15 tiles (X, Y) touched by any approach surface plus its feather."""
+    tiles = set()
+    for s in surfs:
+        L = s["c"] + s["d"]
+        w = s["b"] / 2 + FEATHER_M
+        px, py = -s["uy"], s["ux"]
+        pts = []
+        for d in (0.0, L):
+            for t in (-w, w):
+                pts.append((s["x"] + s["ux"] * d + px * t, s["y"] + s["uy"] * d + py * t))
+        lngs, lats = inv_proj([p[0] for p in pts], [p[1] for p in pts])
+        lngs, lats = list(lngs), list(lats)
+        import common as C
+        cs = [C.latlng_to_tile(la, lo, z) for la, lo in zip(lats, lngs)]
+        for X in range(min(c[0] for c in cs), max(c[0] for c in cs) + 1):
+            for Y in range(min(c[1] for c in cs), max(c[1] for c in cs) + 1):
+                tiles.add((X, Y))
+    return sorted(tiles)
 
 
 def clear_mask(z, xs, ys, woodland=None, osm_mapped=None):
