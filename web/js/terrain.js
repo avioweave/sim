@@ -261,7 +261,9 @@ export class Terrain {
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
     geo.computeBoundingSphere();
     geo.computeBoundingBox();
+    // material ground (material.js): class tiles shaded in the shader, the height/slope colours as fallback
     const mat = src ? new THREE.MeshLambertMaterial({ map: src.tex })
+      : col && this.ground ? this.ground.material()
       : col ? new THREE.MeshLambertMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ color: this.fallbackColor });
     mat.wireframe = this.wire;
     const mesh = new THREE.Mesh(geo, mat);
@@ -463,12 +465,14 @@ export class Terrain {
         builds++;
       }
       if (t.morph) this.applyMorph(t, now);
+      if (this.ground) this.ground.bind(t);
       if (t.mesh.parent !== this.group) { this.group.add(t.mesh); this.drawVersion = (this.drawVersion || 0) + 1; }
       t.texUsed = this.frame;
       if (src) src.texUsed = this.frame;
     }
     this.stats.drawn = draw.length;
     this.stats.deferred = deferred;
+    if (this.ground) this.ground.map.pump({ e: camE, n: camN, agl: camH - (this.heightRaw(camE, camN) ?? 200), t: now });
     this.pump();
     this.evict();
     return draw.length;
@@ -603,6 +607,7 @@ export class Terrain {
 
   pending() {
     let n = this.active + this.queue.length;
+    if (this.ground?.enabled) n += this.ground.map.pending();
     return n;
   }
 

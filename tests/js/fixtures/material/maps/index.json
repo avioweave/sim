@@ -1,0 +1,276 @@
+{
+ "map_format": "avioweave-map-package",
+ "format_version": 1,
+ "cell_zoom": 11,
+ "overview_cell_zoom": 7,
+ "layers": {
+  "material": {
+   "legend": [
+    {
+     "id": 0,
+     "key": "shadow",
+     "name": "shadow/unknown",
+     "palette_rgb": [
+      40,
+      40,
+      48
+     ],
+     "render_rgb": [
+      52,
+      62,
+      44
+     ],
+     "shader": {
+      "detail": "forest_floor",
+      "note": "mostly canopy gaps and tree shadow"
+     }
+    },
+    {
+     "id": 1,
+     "key": "grass",
+     "name": "grass/lawn",
+     "palette_rgb": [
+      140,
+      200,
+      80
+     ],
+     "render_rgb": [
+      104,
+      128,
+      66
+     ],
+     "shader": {
+      "detail": "grass",
+      "scale_m": 2.0,
+      "contrast": 0.18
+     }
+    },
+    {
+     "id": 2,
+     "key": "forest",
+     "name": "forest canopy",
+     "palette_rgb": [
+      20,
+      100,
+      40
+     ],
+     "render_rgb": [
+      46,
+      70,
+      38
+     ],
+     "shader": {
+      "detail": "canopy",
+      "scale_m": 7.0,
+      "contrast": 0.35
+     }
+    },
+    {
+     "id": 3,
+     "key": "crop",
+     "name": "crop/field",
+     "palette_rgb": [
+      220,
+      200,
+      90
+     ],
+     "render_rgb": [
+      138,
+      136,
+      78
+     ],
+     "shader": {
+      "detail": "rows",
+      "scale_m": 1.5,
+      "contrast": 0.15
+     }
+    },
+    {
+     "id": 4,
+     "key": "soil",
+     "name": "bare soil",
+     "palette_rgb": [
+      170,
+      120,
+      80
+     ],
+     "render_rgb": [
+      128,
+      102,
+      76
+     ],
+     "shader": {
+      "detail": "soil",
+      "scale_m": 3.0,
+      "contrast": 0.2
+     }
+    },
+    {
+     "id": 5,
+     "key": "water",
+     "name": "water",
+     "palette_rgb": [
+      40,
+      110,
+      220
+     ],
+     "render_rgb": [
+      46,
+      72,
+      84
+     ],
+     "shader": {
+      "detail": "water",
+      "scale_m": 12.0,
+      "contrast": 0.08,
+      "specular": 0.6
+     }
+    },
+    {
+     "id": 6,
+     "key": "asphalt_road",
+     "name": "asphalt road",
+     "palette_rgb": [
+      80,
+      80,
+      90
+     ],
+     "render_rgb": [
+      62,
+      62,
+      64
+     ],
+     "shader": {
+      "detail": "asphalt",
+      "scale_m": 0.6,
+      "contrast": 0.12
+     }
+    },
+    {
+     "id": 7,
+     "key": "asphalt_lot",
+     "name": "asphalt lot",
+     "palette_rgb": [
+      110,
+      110,
+      125
+     ],
+     "render_rgb": [
+      78,
+      78,
+      80
+     ],
+     "shader": {
+      "detail": "asphalt",
+      "scale_m": 0.6,
+      "contrast": 0.12
+     }
+    },
+    {
+     "id": 8,
+     "key": "concrete",
+     "name": "concrete",
+     "palette_rgb": [
+      200,
+      200,
+      200
+     ],
+     "render_rgb": [
+      150,
+      148,
+      140
+     ],
+     "shader": {
+      "detail": "concrete",
+      "scale_m": 1.0,
+      "contrast": 0.08
+     }
+    },
+    {
+     "id": 9,
+     "key": "roof_dark",
+     "name": "dark roof",
+     "palette_rgb": [
+      130,
+      50,
+      50
+     ],
+     "render_rgb": [
+      90,
+      84,
+      80
+     ],
+     "shader": {
+      "detail": "concrete",
+      "note": "under buildings; drawn as pavement"
+     }
+    },
+    {
+     "id": 10,
+     "key": "roof_light",
+     "name": "light roof",
+     "palette_rgb": [
+      240,
+      160,
+      160
+     ],
+     "render_rgb": [
+      140,
+      138,
+      132
+     ],
+     "shader": {
+      "detail": "concrete",
+      "note": "under buildings; drawn as pavement"
+     }
+    },
+    {
+     "id": 11,
+     "key": "gravel",
+     "name": "gravel",
+     "palette_rgb": [
+      190,
+      170,
+      140
+     ],
+     "render_rgb": [
+      132,
+      122,
+      104
+     ],
+     "shader": {
+      "detail": "gravel",
+      "scale_m": 0.8,
+      "contrast": 0.2
+     }
+    },
+    {
+     "id": 255,
+     "key": "nodata",
+     "name": "no data",
+     "palette_rgb": [
+      0,
+      0,
+      0
+     ],
+     "transparent": true,
+     "shader": {
+      "detail": "fallback",
+      "note": "draw the sim's own ground shading"
+     }
+    }
+   ]
+  }
+ },
+ "archives": [
+  {
+   "path": "cells/z11/579/783/material.pmtiles",
+   "layer": "material",
+   "cell": {
+    "z": 11,
+    "x": 579,
+    "y": 783
+   }
+  }
+ ]
+}

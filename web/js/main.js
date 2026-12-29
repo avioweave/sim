@@ -40,6 +40,7 @@ import { LONE_PINE } from './landmarks/lone-pine.js';
 import { CampingForHunger } from './events/camping-for-hunger.js';
 import { baseUrl, isStatic, STATIC_DISABLED } from './sitemode.js';
 import { AirportSurfaces } from './airport.js';   // runway, taxiways, apron, helipads (build/airport.py)
+import { groundMode, mapsBase, loadGround } from './ground.js';   // material ground from a map package (material.js)
 
 const $ = (s) => document.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -79,7 +80,11 @@ class App {
     ]);
     // static demo (GitHub Pages, no server): no aerial textures, minimap or /api/stats (sitemode.js)
     this.static = isStatic(man, location.search);
+    this.hasAerial = !!man.layers.tex && !this.static;
     if (this.static) { man.layers = { ...man.layers }; delete man.layers.tex; delete man.layers.aerial; }
+    // ground: aerial photo (live server only) | material classes from a map package | height/slope shading
+    this.groundMode = groundMode({ hasAerial: this.hasAerial, hasMaterials: !!mapsBase(man, location.search), search: location.search, saved: this.settings.ground });
+    if (this.groundMode !== 'aerial' && man.layers.tex) { man.layers = { ...man.layers }; delete man.layers.tex; }
     this.manifest = man; this.credits = cred.credits; this.considered = cred.considered || [];
     if (!this.credits.some((c) => c.layer === STEAMBOAT_CREDIT.layer)) this.credits.push(STEAMBOAT_CREDIT);   // code credit (boats/steamboat-model.js)
     const names = ['rail', 'river-south-fork', 'river-north-fork', 'tour-car-downtown', 'airport'];
@@ -116,6 +121,7 @@ class App {
     this.headlights = new Headlights(this);   // car low/high beams (U), tail and brake lights
 
     this.terrain = new Terrain(this.scene, man, { base: BASE });
+    if (this.groundMode !== 'aerial') this.ground = await loadGround(this, man, BASE);   // before the first terrain mesh
     this.vec = new VectorLayer(man, { base: BASE });
     this.bld = new BuildingLayer(man, { base: BASE });
     // procedural native trees ('flora' tiles); older tile sets fall back to the simple tree layer
@@ -307,7 +313,8 @@ class App {
     document.body.classList.add('static');
     $('.landing .lede').textContent = 'All of Warren County, Virginia in 3D, built only from openly licensed public data: USGS elevation, '
       + 'OpenStreetMap roads and rail, Overture building footprints, NHD rivers and open tree data. Tiles stream in around you '
-      + 'as you go. This static demo has no aerial photos yet: the ground is shaded from height and slope.';
+      + 'as you go. ' + (this.ground ? 'There are no aerial photos: the ground is drawn from material classes (grass, forest, fields, '
+      + 'pavement, water) detected in public-domain USDA NAIP imagery.' : 'This static demo has no aerial photos yet: the ground is shaded from height and slope.');
     const fine = $('.landing .fine'); if (fine) fine.textContent = 'Data credits and licenses are in Credits. Source: github.com/avioweave/sim';
     const mm = $('#settingsForm [name=minimap]'); if (mm) mm.closest('label').hidden = true;
   }
@@ -1199,6 +1206,15 @@ class App {
       teleport(id) { const p = app.manifest.places.find((q) => q.id === id); if (p) app.teleport(p); return !!p; },
       setInput(inp) { app.input.scripted = inp ? { throttle: 0, steer: 0, pitch: 0, roll: 0, yaw: 0, throttleDelta: 0, brake: false, ...inp } : null; },
       settings(s) { Object.assign(app.settings, s); app.applySettings(); return app.settings; },
+      // material ground (ground.js / material.js): mode, package, tile stats; set({mode:'material'|'shaded'}) switches live
+      ground(o) {
+        const g = app.ground;
+        if (o?.mode && o.mode !== 'aerial' && app.groundMode !== 'aerial') { app.groundMode = o.mode; if (g) g.enabled = o.mode === 'material'; }
+        return { mode: app.groundMode, base: g ? g.map.base : null, index: !!g?.map.index,
+          stats: g ? { ...g.map.stats, archivesResident: [...g.map.archives.values()].filter((a) => a.state === 'ready').length, tilesResident: g.map.tiles.size } : null,
+          drawnWithClasses: [...app.terrain.tiles.values()].filter((t) => t.mesh?.parent && t.groundSrc).length,
+          drawn: app.terrain.stats.drawn };
+      },
       state() { return app.state(); },
       // rail network test helpers: graph summary, put the train on a piece of track, pick the next switch's leg
       rail() {

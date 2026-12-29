@@ -235,7 +235,7 @@ STATIC_CREDITS_EXTRA = [
      "link": "https://docs.overturemaps.org/attribution/"},
     {"layer": "Place-name positions", "source": "USGS Geographic Names Information System (GNIS)",
      "license": "Public domain (U.S. Government work)", "credit": "U.S. Geological Survey"},
-    {"layer": "Ground colours (this demo)", "source": "Shaded in the browser from height and slope only (USGS 3DEP); no aerial imagery in this demo",
+    {"layer": "Ground colours (this demo)", "source": "Height and slope shading (USGS 3DEP) where no AvioWeave maps material cells exist; no aerial imagery in this demo",
      "license": "Public domain", "credit": "U.S. Geological Survey, 3DEP"},
 ]
 STATIC_CONSIDERED_EXTRA = [
@@ -255,6 +255,10 @@ def static_text(s):
             .replace("Spans where county roads", "Spans where OpenStreetMap roads"))
 
 
+# Public AvioWeave maps collection (github.com/avioweave/maps, served by GitHub Pages).
+PUBLIC_MAPS_BASE = "https://avioweave.github.io/maps/"
+
+
 def step_static_manifest():
     """Rewrite manifest.json / credits.json in the scratch data dir for the static site."""
     mp = os.path.join(DATA, "manifest.json")
@@ -263,7 +267,17 @@ def step_static_manifest():
     for k in ("tex", "aerial"):
         man["layers"].pop(k, None)
     man["static"] = True
-    man["disabled"] = {"aerial": "no aerial imagery in the static demo (terrain is shaded from height and slope)",
+    # material ground (web/js/material.js): root of an avioweave-maps collection (index.json + cells/z11/x/y/...),
+    # relative to the site root or an absolute URL. The client computes cell URLs from coordinates and falls back to
+    # height/slope shading where none exist. Default: the public collection's GitHub Pages site (same origin as the
+    # public demo, so no CORS and no copy of the cells in the sim site). COUNTY_SIM_MAPS_BASE overrides it
+    # (e.g. "maps/" for a copy inside the site); "0" or "off" leaves it out.
+    maps_base = os.environ.get("COUNTY_SIM_MAPS_BASE", PUBLIC_MAPS_BASE)
+    if maps_base and maps_base not in ("0", "off"):
+        man["maps"] = {"base": maps_base, "format": "avioweave-map-package@1"}
+    else:
+        man.pop("maps", None)
+    man["disabled"] = {"aerial": "no aerial imagery in the static demo (ground drawn from AvioWeave maps material classes)",
                        "planned_roads": "paper-street checks use county E911 centrelines (terms unclear)",
                        "gps": "no address search (no addresses shipped)",
                        "stats": "no server (aerial cache stats)"}

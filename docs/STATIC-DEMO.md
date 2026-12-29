@@ -2,7 +2,9 @@
 
 A server-free copy of the sim runs at https://avioweave.github.io/sim/ from plain files on the
 `gh-pages` branch of github.com/avioweave/sim. It streams the same PTiles as the live sim, built from
-openly licensed inputs only. Phase 0 of the public demo: no aerial photos yet.
+openly licensed inputs only. No aerial photos: the ground is drawn per material class (grass, forest, fields,
+pavement, water) from the public AvioWeave maps cells (docs/MATERIAL-GROUND.md), with height/slope shading where no
+cells exist.
 
 ## How the client knows
 
@@ -22,7 +24,7 @@ The live server's manifest still lists `tex` and `aerial`, so the live sim does 
 
 | Feature | Why |
 |---|---|
-| Aerial imagery on the terrain, minimap | VBMP tiles come through the server's bounded cache; Phase 1 plans an open NAIP material layer |
+| Aerial imagery on the terrain, minimap | VBMP tiles come through the server's bounded cache; the static demo draws ground classes from AvioWeave maps cells instead (docs/MATERIAL-GROUND.md) |
 | Owner gate, `/api/stats`, `/healthz`, `/videos` | server-only |
 | Paper streets (planned / under construction) | the classifier checks county E911 centrelines (terms unclear) |
 | GPS address search | not on master; the static build ships no addresses either way (NAD stays out) |
