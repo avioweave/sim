@@ -1,10 +1,10 @@
 // Site mode: the same client runs behind the Python server (owner's live sim: aerial textures, minimap, /api/stats)
-// or from plain static files (GitHub Pages demo under a sub-path, e.g. https://lewismoten.github.io/avioweave-sim/).
+// or from plain static files (GitHub Pages demo under a sub-path, e.g. https://avioweave.github.io/sim/).
 // Static mode is picked by detection, not a fork: a manifest written for static hosting says `static: true` and has
 // no `tex` / `aerial` layers; `?static=1` / `?static=0` overrides it for tests. Pure functions, no DOM (node-tested in
 // tests/js/sitemode.test.mjs).
 
-// Directory of the page, always with a trailing slash, never with query or hash: '/avioweave-sim/' on Pages,
+// Directory of the page, always with a trailing slash, never with query or hash: '/sim/' on Pages,
 // '/' on the live server. Every data and tile URL is BASE + a relative path, so the site works under any sub-path.
 export function baseUrl(href) {
   return new URL('.', href).pathname.replace(/\/$/, '') + '/';
