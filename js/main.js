@@ -23,6 +23,7 @@ import { campingForHungerTour, campingForHungerMenu } from './events/camping-for
 import { Weather } from './weather.js';
 import { Headlights } from './headlights.js';
 import { Input } from './input.js';
+import { ControlsBridge } from './controls-bridge.js';
 import './events/holiday-sounds.js';   // faint synthesized radio at the Camping for Hunger bus, hand bells at the red kettles
 import { makeTours } from './tours.js';
 import { SimDate } from './simdate.js';
@@ -178,6 +179,11 @@ class App {
     this.landmarks.add(THE_STAR);   // the lit holiday star (landmarks/the-star.js): Christmas-season nights, Santa mode
 
     this.input = new Input(canvas);
+    // AvioWeave Controls: the player's keys, game controllers and USB hardware per vehicle type (avioweave.github.io/controls)
+    this.input.context = () => ({ vehicle: this.vehicle, mode: this.mode, dt: this.dt || 1 / 60 });
+    if (!/[?&]controls=0\b/.test(location.search)) {
+      ControlsBridge.create().then((b) => { if (b) { this.input.bridge = b; window.__controls = b.controls; } });
+    }
     this.input.bindStick($('#stickL'), 'l');
     this.input.bindStick($('#stickR'), 'r');
     this.landmarks.add(SILK_MILL_WATER_TOWER);   // the 1922 silk mill water tower on E 6th St (landmarks/silk-mill-water-tower.js)
@@ -840,6 +846,23 @@ class App {
     }
     const ahead = v.ahead ?? (v.kind === 'car' ? 6 : v.kind === 'canoe' ? 3 : 0);   // look a little ahead of ground vehicles
     const target = new THREE.Vector3(v.e + Math.sin(v.heading) * ahead, v.y + (v.kind === 'train' ? 3 : v.kind === 'plane' ? 2 : 1.2), -(v.n + Math.cos(v.heading) * ahead));
+    // a cockpit config from the cockpit designer (imported in AvioWeave Controls) sets the eye, view and field of view
+    const cc = this.camMode === 'cockpit' && !hint ? this.input.bridge?.cockpitCamera(dt) : null;
+    if (cc) {
+      const obj = v.kind === 'train' ? v.cars[0] : v.obj;
+      obj.updateMatrixWorld();
+      const p = cc.reference === 'model-origin' ? new THREE.Vector3() : v.cockpit.clone();
+      p.add(new THREE.Vector3(...cc.position));
+      p.applyMatrix4(obj.matrixWorld);
+      cam.position.copy(p);
+      const q = obj.getWorldQuaternion(new THREE.Quaternion());
+      const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(cc.pitch * Math.PI / 180, -cc.yaw * Math.PI / 180, 0, 'YXZ')).applyQuaternion(q);
+      cam.up.set(0, 1, 0).applyQuaternion(q);
+      cam.lookAt(p.clone().add(dir));
+      if (cam.fov !== cc.fov) { cam.fov = cc.fov; cam.updateProjectionMatrix(); this.cockpitFov = true; }
+      return;
+    }
+    if (this.cockpitFov) { this.cockpitFov = false; cam.fov = innerWidth < innerHeight ? 72 : 60; cam.updateProjectionMatrix(); }
     if (this.camMode === 'cockpit' && !hint) {
       const p = v.cockpit.clone();
       const obj = v.kind === 'train' ? v.cars[0] : v.obj;

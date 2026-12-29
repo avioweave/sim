@@ -1,4 +1,6 @@
 // Keyboard, gamepad and on-screen touch sticks -> one input state per frame.
+// With AvioWeave Controls loaded (web/js/controls-bridge.js, `this.bridge`), keys, game controllers and USB flight
+// hardware come from the player's Controls profile instead; touch sticks and the pointer/wheel camera stay here.
 import { WheelClassifier } from './wheel.js';
 
 export class Input {
@@ -7,9 +9,12 @@ export class Input {
     this.touch = { lx: 0, ly: 0, rx: 0, ry: 0, active: false };
     this.edges = new Set();
     this.scripted = null;   // tours override input
+    this.bridge = null;     // ControlsBridge once AvioWeave Controls has loaded
+    this.context = () => ({ vehicle: null, mode: null, dt: 1 / 60 });   // main.js tells the bridge what is driven
     addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
-      if (!this.keys.has(e.code)) this.edges.add(e.code);
+      // a key an AvioWeave Controls action now stands for arrives through that action instead (so rebinding moves it)
+      if (!this.keys.has(e.code) && !this.bridge?.owns(e.code)) this.edges.add(e.code);
       this.keys.add(e.code);
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'F6', 'F7'].includes(e.code)) e.preventDefault();
     });
@@ -90,6 +95,7 @@ export class Input {
 
   state() {
     if (this.scripted) return this.scripted;
+    if (this.bridge) return this.controlsState();
     const k = (c) => this.keys.has(c);
     let fwd = (k('KeyW') || k('ArrowUp') ? 1 : 0) - (k('KeyS') || k('ArrowDown') ? 1 : 0);
     let side = (k('KeyD') || k('ArrowRight') ? 1 : 0) - (k('KeyA') || k('ArrowLeft') ? 1 : 0);
@@ -133,5 +139,27 @@ export class Input {
       reverse: this.keys.has('KeyX'),
       zoomKey: Math.max(-1, Math.min(1, zoomKey)),   // free view: + zooms in
     };
+  }
+
+  /** The input state from AvioWeave Controls (one device poll per call: call once per step). */
+  controlsState() {
+    const ctx = this.context();
+    this.bridge.setVehicle(ctx.vehicle?.kind || null, ctx.mode);
+    const { inp, keys, look, zoomSteps } = this.bridge.step(ctx.vehicle, ctx.dt);
+    for (const code of keys) this.edges.add(code);
+    this.orbit.dx += look.x * 8;              // right stick / look keys orbit the chase camera, as the gamepad did
+    this.orbit.dy -= look.y * 8;
+    if (zoomSteps) this.orbit.zoom -= zoomSteps * 1.5 * ctx.dt;   // camera.zoom +1 = closer
+    if (this.touch.active) {                  // touch sticks still work alongside
+      inp.steer = Math.max(-1, Math.min(1, inp.steer + this.touch.lx));
+      inp.roll = Math.max(-1, Math.min(1, inp.roll + this.touch.lx));
+      const fwd = -this.touch.ly;
+      inp.throttle = Math.max(-1, Math.min(1, inp.throttle + fwd));
+      inp.pitch = Math.max(-1, Math.min(1, inp.pitch - fwd));
+      inp.yaw = Math.max(-1, Math.min(1, inp.yaw + this.touch.rx));
+      inp.throttleDelta = Math.max(-1, Math.min(1, inp.throttleDelta - this.touch.ry));
+      inp.zoomKey = Math.max(-1, Math.min(1, inp.zoomKey - this.touch.ry));
+    }
+    return inp;
   }
 }
