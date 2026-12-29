@@ -1,3 +1,5 @@
+<a href="https://avioweave.github.io/"><img src="https://avioweave.github.io/brand/avioweave-icon-rounded.svg" width="32" height="32" alt="AvioWeave" align="left"></a>
+
 # AvioWeave Sim
 
 [![AvioWeave Sim: explore by air, land and water. A high-wing trainer flies over mountains at sunset above a freight train on a river bridge, a canoe and a car on a bridge road.](docs/social-preview-640.jpg)](docs/social-preview.jpg)
@@ -98,6 +100,8 @@ A region-config refactor (origin, boundary, names, imagery source in one file) i
 means editing those places by hand. [docs/GETTING-DATA.md](docs/GETTING-DATA.md#another-county) lists what to change.
 
 ## The AvioWeave family
+
+All AvioWeave libraries: https://github.com/avioweave and https://avioweave.github.io/
 
 AvioWeave Sim uses two AvioWeave libraries unchanged (`web/vendor/`, each with its `VERSION.md` and MIT `LICENSE`):
 
