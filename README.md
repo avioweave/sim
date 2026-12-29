@@ -18,6 +18,13 @@ town of Front Royal. Pointing it at another county takes some work (see "Another
 > markings; [docs/STATIC-DEMO.md](docs/STATIC-DEMO.md) lists what differs and why. The tiles live on the `gh-pages`
 > branch, not in `main`. To run the full sim locally, build the data with [docs/GETTING-DATA.md](docs/GETTING-DATA.md).
 
+## What it looks like today
+
+![The high-wing trainer airplane parked at the west end of runway 10 at Front Royal-Warren County Airport in the sim, with the white centerline running ahead, bare winter trees and evergreens along the field, a pond to the right, and the six-gauge instrument panel along the bottom.](docs/screenshot-airport.jpg)
+
+The airplane ready for takeoff on runway 10 at Front Royal-Warren County Airport (v0.2.2, December 2026). This picture will be replaced
+as the graphics improve.
+
 ## Features
 
 - **Vehicles:** a car with a follow camera, a high-wing trainer airplane from the county airport, a train on the real
