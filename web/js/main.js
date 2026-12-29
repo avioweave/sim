@@ -36,10 +36,11 @@ import './events/oktoberfest.js';   // Oktoberfest at the Virginia Beer Museum, 
 import { Landmarks } from './landmarks.js';
 import { LONE_PINE } from './landmarks/lone-pine.js';
 import { CampingForHunger } from './events/camping-for-hunger.js';
+import { baseUrl, isStatic, STATIC_DISABLED } from './sitemode.js';
 
 const $ = (s) => document.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const BASE = new URL('.', location.href).pathname.replace(/\/$/, '') + '/';
+const BASE = baseUrl(location.href);   // works under any sub-path (GitHub Pages: /avioweave-sim/)
 
 const DEFAULTS = { detail: 'high', view: 45, exag: 1.0, tod: 14, fog: true, snap: false, labels: true, minimap: true, touch: 'auto',
   night: false, objects: true, inferredStops: false, inferredWires: false, tint: false, treeDate: '', treeSnow: false, holidayLights: true,
@@ -73,6 +74,9 @@ class App {
       fetch(BASE + 'data/manifest.json').then((r) => r.json()),
       fetch(BASE + 'data/credits.json').then((r) => r.json()),
     ]);
+    // static demo (GitHub Pages, no server): no aerial textures, minimap or /api/stats (sitemode.js)
+    this.static = isStatic(man, location.search);
+    if (this.static) { man.layers = { ...man.layers }; delete man.layers.tex; delete man.layers.aerial; }
     this.manifest = man; this.credits = cred.credits; this.considered = cred.considered || [];
     if (!this.credits.some((c) => c.layer === STEAMBOAT_CREDIT.layer)) this.credits.push(STEAMBOAT_CREDIT);   // code credit (boats/steamboat-model.js)
     const names = ['rail', 'river-south-fork', 'river-north-fork', 'tour-car-downtown', 'airport'];
@@ -276,8 +280,18 @@ class App {
     if (this.input) this.input.scrollMode = s.scroll || 'auto';
     const touch = s.touch === 'on' || (s.touch === 'auto' && matchMedia('(pointer: coarse)').matches);
     document.body.classList.toggle('touch', touch);
-    $('#minimap').hidden = !s.minimap;
+    $('#minimap').hidden = !s.minimap || !this.manifest.layers.aerial;
     this.resize();
+  }
+
+  // static demo: say what it is, drop links to server-only pages
+  staticUI() {
+    document.body.classList.add('static');
+    $('.landing .lede').textContent = 'All of Warren County, Virginia in 3D, built only from openly licensed public data: USGS elevation, '
+      + 'OpenStreetMap roads and rail, Overture building footprints, NHD rivers and open tree data. Tiles stream in around you '
+      + 'as you go. This static demo has no aerial photos yet: the ground is shaded from height and slope.';
+    const fine = $('.landing .fine'); if (fine) fine.textContent = 'Data credits and licenses are in Credits. Source: github.com/lewismoten/avioweave-sim';
+    const mm = $('#settingsForm [name=minimap]'); if (mm) mm.closest('label').hidden = true;
   }
 
   buildUI() {
@@ -317,6 +331,7 @@ class App {
       b.onclick = () => { this.runwayEnd = end; this.stopTour(); this.setVehicle('plane'); this.closePanels(); };
       pl.append(b);
     }
+    if (this.static) this.staticUI();
     // credits
     $('#creditsList').innerHTML = this.credits.map((c) => `<li><b>${c.layer}</b><br>${c.source}<br><span class="lic">License: ${c.license}. Credit: ${c.credit}${c.link ? ` (<a href="${c.link}" target="_blank" rel="noopener">${c.link}</a>)` : ''}</span></li>`).join('');
     if (this.considered.length) {
@@ -914,12 +929,13 @@ class App {
           `signals: timing GUESSED (fixed ${SIGNAL_CYCLE_S} s cycle, not real data)  gates down ${this.furn.gatesDown || 0}  night ${this.night ? 'on' : 'off'}  inferred tint ${this.settings.tint ? 'on' : 'off'}\n` : '') +
         `draw calls ${info.render.calls}  triangles ${(info.render.triangles / 1000).toFixed(0)}k  textures ${info.memory.textures}  geometries ${info.memory.geometries}\n` +
         `camera ${cam.x.toFixed(0)}, ${(-cam.z).toFixed(0)}, ${cam.y.toFixed(0)} m` + (this.aerialStats ? `\naerial cache ${(this.aerialStats.aerial_cache_bytes / 1e6).toFixed(0)} MB of ${(this.aerialStats.aerial_cap_bytes / 1e9).toFixed(0)} GB cap` : '');
-      if (!this.statsT || this.clock - this.statsT > 5) {
+      if (this.static) $('#debug pre').textContent += `\nstatic demo: ${Object.values(STATIC_DISABLED).join('; ')}`;
+      else if (!this.statsT || this.clock - this.statsT > 5) {
         this.statsT = this.clock;
         fetch(BASE + 'api/stats').then((r) => r.json()).then((j) => { this.aerialStats = j; }).catch(() => {});
       }
     }
-    if (this.settings.minimap) this.drawMinimap(fe, fn);
+    if (this.settings.minimap && this.manifest.layers.aerial) this.drawMinimap(fe, fn);
     if (v && v.kind === 'plane' && this.mode === 'drive') this.drawGauges(v);
     if (v && v.kind === 'steamboat' && this.mode === 'drive') {      // steamboat gauge board (boats/steamboat-gauges.js)
       const c = $('#sbGauges'), w = Math.round(c.clientWidth * Math.min(2, window.devicePixelRatio || 1)) || 760, h = Math.round(w / 6);

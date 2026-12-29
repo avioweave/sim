@@ -12,9 +12,11 @@ cut into Web Mercator `z/x/y` tiles and loaded only around the camera, so the wh
 Warren County is the worked example: every name, landmark and event in the code today is from Warren County and the
 town of Front Royal. Pointing it at another county takes some work (see "Another county" below).
 
-> **No live demo.** The sim needs tile data that you build yourself (about 100 MB of tiles plus an aerial cache), and
-> the tiles are not in this repository. A GitHub Pages copy would load an empty world, so Pages is not enabled. Build
-> the data with [docs/GETTING-DATA.md](docs/GETTING-DATA.md), then run the server locally.
+> **Live demo: https://lewismoten.github.io/avioweave-sim/** (desktop Chrome, Edge, Firefox or Safari with WebGL).
+> It is a static copy on GitHub Pages: no server, about 80 MB of tiles built only from openly licensed data, streamed
+> as you move. It has no aerial photos yet (the ground is shaded from height and slope), no minimap and no paper-street
+> markings; [docs/STATIC-DEMO.md](docs/STATIC-DEMO.md) lists what differs and why. The tiles live on the `gh-pages`
+> branch, not in `main`. To run the full sim locally, build the data with [docs/GETTING-DATA.md](docs/GETTING-DATA.md).
 
 ## Features
 

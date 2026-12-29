@@ -5,6 +5,7 @@
 // evicted (bounded cache), and fetches are queued with a concurrency cap, nearest first.
 import * as THREE from 'three';
 import { tileBox, key, makeCoverage } from './geo.js';
+import { groundColor } from './sitemode.js';
 
 const G = 65;
 
@@ -18,7 +19,8 @@ export class Terrain {
     this.maxZ = opts.maxZ || 17;            // deepest drawn level (virtual past data)
     this.maxVirtualDepth = 2;               // at most 2 interpolated levels below real data
     this.minZ = this.cov.zooms[0];
-    this.texUrl = manifest.layers.tex.url;
+    this.texUrl = manifest.layers.tex?.url || null;
+    this.noTex = !this.texUrl;              // static demo: no aerial textures, ground shaded from height + slope
     this.url = this.layer.url;
     this.tiles = new Map();                 // key -> tile
     this.queue = [];
@@ -53,7 +55,7 @@ export class Terrain {
     let t = this.tiles.get(k);
     if (!t && create) {
       const box = tileBox(z, x, y);
-      t = { z, x, y, k, box, state: 'new', h: null, texState: 'new', tex: null, mesh: null, used: 0,
+      t = { z, x, y, k, box, state: 'new', h: null, texState: this.noTex ? 'ready' : 'new', tex: null, mesh: null, used: 0,
             hmin: 100, hmax: 1300, virtual: !this.hasData(z, x, y) };
       this.tiles.set(k, t);
     }
@@ -210,6 +212,7 @@ export class Terrain {
     const pos = new Float32Array(N * N * 3);
     const uv = new Float32Array(N * N * 2);
     const nor = new Float32Array(N * N * 3);
+    const col = this.noTex && !src ? new Float32Array(N * N * 3) : null;
     const h = t.h;
     const ex = this.exag;
     const href = this.href;
@@ -231,6 +234,7 @@ export class Terrain {
         let nx = -gx, ny = 1, nz = -gz;
         const L = Math.hypot(nx, ny, nz);
         nor[o] = nx / L; nor[o + 1] = ny / L; nor[o + 2] = nz / L;
+        if (col) { const c = groundColor(h[j * G + i], Math.hypot(gx, gz) / ex, pos[o], n1 - j * dn); col[o] = c[0]; col[o + 1] = c[1]; col[o + 2] = c[2]; }
         const u = (jj * N + ii) * 2;
         uv[u] = ou + (i / (G - 1)) * su;
         uv[u + 1] = 1 - (ov + (j / (G - 1)) * su);
@@ -253,10 +257,12 @@ export class Terrain {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    if (col) geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
     geo.computeBoundingSphere();
     geo.computeBoundingBox();
-    const mat = src ? new THREE.MeshLambertMaterial({ map: src.tex }) : new THREE.MeshLambertMaterial({ color: this.fallbackColor });
+    const mat = src ? new THREE.MeshLambertMaterial({ map: src.tex })
+      : col ? new THREE.MeshLambertMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ color: this.fallbackColor });
     mat.wireframe = this.wire;
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = 'terrain:' + t.k;
