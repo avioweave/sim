@@ -2,6 +2,9 @@
 
 # AvioWeave Sim
 
+<img src="icon.svg" width="72" height="72" alt="icon" align="right">
+
+
 [![AvioWeave Sim: explore by air, land and water. A high-wing trainer flies over mountains at sunset above a freight train on a river bridge, a canoe and a car on a bridge road.](docs/social-preview-640.jpg)](docs/social-preview.jpg)
 
 AvioWeave Sim. Part of the AvioWeave family of browser-based flight simulator peripherals. Drive and fly a real US
