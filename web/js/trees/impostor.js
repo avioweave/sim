@@ -333,7 +333,7 @@ export function crossedGeometry() {
 // iFrame = (side half-width, side y0, side y1, top radius), iJit = (hue jitter, top-card height, fade lo, 1 - fade hi):
 // keep dither thresholds in [lo, hi) (packed: WebGL guarantees only 16 vertex attributes)
 export function makeCardMaterial(atlasTex, far) {
-  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uAtlas = { value: atlasTex };
     sh.vertexShader = sh.vertexShader

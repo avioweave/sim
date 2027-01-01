@@ -5,6 +5,11 @@
 //   buildCarV2({lod, color}) -> { group, lampMats: { head, tail } }   (headlights.js drives lampMats like v1's)
 import * as THREE from 'three';
 import { V, lam, phong, xf, rodGeo, loft, profileGeo, Kit, withLOD, textTexture, decal } from './kit.js';
+// Realism audit (2027-01-01): real vehicle-paint PBR from the shared library instead of a hand-rolled Phong
+// highlight -- 'paint-gloss' is a clearcoat MeshPhysicalMaterial (see avioweave/materials docs/ADOPTION.md, which
+// already names sim's gold-toilet/water/lights as adoption targets; body paint was the next obvious one since the
+// car is the worst-scoring mesh in the org-wide audit).
+import { createMaterial } from '../../vendor/avioweave-materials/src/index.js';
 
 const SEG = [1, 0.6, 0.35];
 const sg = (n, lod, min = 3) => Math.max(min, Math.round(n * SEG[lod]));
@@ -17,7 +22,7 @@ function arch(cz, cy, r, n) {
 }
 
 export function buildCarV2({ lod = 0, color = 0xb3202a } = {}) {
-  const body = phong(color, { shininess: 70, specular: 0x666666 });
+  const body = createMaterial('paint-gloss', { color });
   const dark = lam(0x1d1f22), trim = phong(0x222428, { shininess: 30 });
   const glass = phong(0x1f3142, { shininess: 100, specular: 0xaaaaaa });
   const chrome = phong(0xd8dadc, { shininess: 120, specular: 0xffffff });

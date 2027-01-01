@@ -418,6 +418,7 @@ export class Forest {
         const g = geo.clone();
         for (const [name, size] of Object.entries(inst)) g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(cap * size), size));
         im = new THREE.InstancedMesh(g, mat, cap);
+        im.castShadow = true; im.receiveShadow = true;
         if (b.kind === 'simple' || b.kind === 'bare') im.setColorAt(0, c.setRGB(1, 1, 1));
         im.userData.cap = cap;
         im.frustumCulled = false;      // instances are culled per tree above

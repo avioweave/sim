@@ -191,8 +191,11 @@ export function buildGeometry(tree, sp, lod) {
 }
 
 // one shared material; all seasonal state is per instance
+// realism audit (2027-01-01): was MeshLambertMaterial -- the shader patches below only touch vertex/color chunks
+// that exist the same way in MeshStandardMaterial's shader, so Standard's roughness-based lighting response works
+// with the existing wind/season/snow patch untouched.
 export function makeTreeMaterial(atlas) {
-  const m = new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ map: atlas, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.85 });
   m.alphaToCoverage = true;
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader

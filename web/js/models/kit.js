@@ -4,8 +4,27 @@
 import * as THREE from 'three';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
-export const lam = (color, o = {}) => new THREE.MeshLambertMaterial({ color, ...o });
-export const phong = (color, o = {}) => new THREE.MeshPhongMaterial({ color, shininess: 40, specular: 0x333333, ...o });
+
+// PBR pass (realism audit, 2027-01-01): every v2 model (car, train, plane, bus, santa team, ...) is built through
+// these two helpers, so swapping them from Lambert/Phong to MeshStandardMaterial here is the single highest-leverage
+// fix for the "flat, unlit" look flagged across the whole model set. Call sites keep passing Phong-era
+// `shininess`/`specular` (and Lambert callers pass neither) unchanged -- translated here to roughness/metalness so
+// no caller needs editing. `lam`/`phong` names are kept (many call sites) even though both now build Standard
+// materials; only the glossiness mapping differs to preserve each part's relative look (matte vs. shiny trim).
+const _shininessToRoughness = (s) => Math.min(0.92, Math.max(0.05, 1 - Math.sqrt(Math.min(128, Math.max(0, s)) / 128)));
+export const lam = (color, o = {}) => {
+  const { shininess, specular, ...rest } = o;
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...rest });
+};
+export const phong = (color, o = {}) => {
+  const { shininess = 40, specular, ...rest } = o;
+  const roughness = _shininessToRoughness(shininess);
+  // a light/near-white specular tint at high shininess (chrome, glass) reads as a metal/clearcoat response; a dark
+  // grey specular (most trim) stays a dielectric with just a tighter highlight via lower roughness.
+  const specLum = specular == null ? 0 : (((specular >> 16) & 255) + ((specular >> 8) & 255) + (specular & 255)) / 765;
+  const metalness = specular != null && shininess >= 90 ? Math.min(0.85, specLum) : 0;
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...rest });
+};
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
 
@@ -127,10 +146,14 @@ export class Kit {
     this.parts.get(mat).push(geo);
     return geo;
   }
-  // one Mesh per material, added to `into` (a Group by default)
+  // one Mesh per material, added to `into` (a Group by default). castShadow/receiveShadow=true here (road-work's
+  // pattern) is what actually makes shadows render, not just a `castShadow` token that's never set true -- every v2
+  // model (car, train, plane, bus, santa team) built through Kit picks this up for free.
   build(into = new THREE.Group()) {
     for (const [mat, geos] of this.parts) {
       const m = new THREE.Mesh(mergeGeos(geos), mat);
+      m.castShadow = true;
+      m.receiveShadow = true;
       into.add(m);
     }
     this.parts.clear();
@@ -198,7 +221,7 @@ export function textTexture(text, { w = 512, h = 64, fg = '#f2ead2', bg = null, 
   return t;
 }
 export function decal(tex, w, h) {
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }));
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, transparent: true, alphaTest: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }));
 }
 
 export function countTris(obj) {

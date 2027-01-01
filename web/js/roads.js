@@ -8,6 +8,9 @@
 import * as THREE from 'three';
 import { roadWidthFrom } from './objmath.js';
 import { Closures } from './closures.js';
+// Realism audit (2027-01-01): real asphalt PBR (procedural aggregate texture + normal map, stochastic tiling so
+// there's no repeat seam along a long road) from the shared library instead of a flat Lambert tint.
+import { createMaterial } from '../vendor/avioweave-materials/src/index.js';
 
 const PIECE = 160;     // metres of road per piece
 const STEP = 5;        // sample spacing along the road
@@ -27,7 +30,7 @@ export class Roads {
     this.group = new THREE.Group();
     this.group.name = 'roads';
     this.pieces = new Map();
-    this.mat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.94,
+    this.mat = createMaterial('asphalt', { vertexColors: true, transparent: true, opacity: 0.94,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -10, depthWrite: true });
     this.lineMat = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3,
       polygonOffsetUnits: -14, fog: true, side: THREE.DoubleSide });
@@ -169,7 +172,9 @@ export class Roads {
       else if (w < 11) dashes.push([0.08, -0.08, yellow]);
     }
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(ribbon(pts, H, strips, 0), this.mat));
+    const roadMesh = new THREE.Mesh(ribbon(pts, H, strips, 0), this.mat);
+    roadMesh.receiveShadow = true;     // asphalt catches shadows from vehicles, trees and buildings above it
+    g.add(roadMesh);
     if (lines.length) g.add(new THREE.Mesh(ribbon(pts, H, lines.map((l) => [...l, 0]), 0.03), this.lineMat));
     if (dashes.length) g.add(new THREE.Mesh(dashed(pts, H, dashes, 0.03), this.lineMat));
     if (paved && a.ow) g.add(new THREE.Mesh(arrows(pts, H, a.ow, lanes, w, 0.04), this.lineMat));
@@ -240,9 +245,10 @@ function arrows(pts, H, dir, lanes, w, lift) {
 }
 
 function ribbon(pts, H, strips, lift) {
-  const pos = [], col = [], nor = [], idx = [];
+  const pos = [], col = [], nor = [], idx = [], uv = [];
   let v = 0;
   for (const [ol, or, color] of strips) {
+    let dist = 0;
     for (let i = 0; i < pts.length; i++) {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
       let tx = b[0] - a[0], ty = b[1] - a[1];
@@ -253,6 +259,8 @@ function ribbon(pts, H, strips, lift) {
       pos.push(xl, H(xl, yl) + lift, -yl, xr, H(xr, yr) + lift, -yr);
       col.push(color.r, color.g, color.b, color.r, color.g, color.b);
       nor.push(0, 1, 0, 0, 1, 0);
+      if (i > 0) dist += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      uv.push(dist / 4, 0, dist / 4, 1);     // meters/4 so asphalt's stochastic tiling gets real variation along the road
       if (i > 0) idx.push(v - 2, v - 1, v, v - 1, v + 1, v);
       v += 2;
     }
@@ -261,6 +269,7 @@ function ribbon(pts, H, strips, lift) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeBoundingSphere();
   return g;

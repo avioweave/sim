@@ -397,7 +397,13 @@ const ROOF_COLORS = [0x6e6a66, 0x5a5652, 0x7c746c, 0x4e4a48, 0x8a8076, 0x6a5e56]
 export class BuildingLayer extends RingLayer {
   constructor(manifest, opts) {
     super('bld', manifest, { radius: 2500, cap: 60, ...opts });
-    this.mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    // realism audit (2027-01-01): was MeshLambertMaterial -- PBR roughness plus real cast/receive shadow (mesh.*
+    // below) instead of the flat gray-box look the audit's screenshot caught. Stays a single batched vertex-colour
+    // mesh per tile (thousands of real building footprints per county) rather than per-building avioweave/buildings
+    // meshes: that package builds one richly-detailed mesh per building, which is the right tradeoff for a handful
+    // of showcase buildings but not for an entire live county's footprint count at interactive frame rate -- see
+    // AUDIT.md for the honest scope note on this.
+    this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
     // night: lit windows on walls (a procedural pattern in world space: floors every 3.2 m, windows every 3 m along
     // the wall; about 40 % lit, chosen by a hash of the window cell)
     this.nightU = { value: 0 };
@@ -467,6 +473,8 @@ export class BuildingLayer extends RingLayer {
     geo.dispose();
     g2.computeVertexNormals();
     const mesh = new THREE.Mesh(g2, this.mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
     mesh.name = 'bld:' + t.k;
     mesh.userData.count = items.length;
     mesh.userData.lidar = items.filter((b) => b[2] === 0).length;
@@ -511,7 +519,10 @@ export class TreeLayer extends RingLayer {
     };
     this.geoConifer = mergeGeometries([paint(foliage.clone(), 1, 1, 1), paint(trunk.clone(), 0.45, 0.32, 0.22)]);
     this.geoBroad = mergeGeometries([paint(blob, 1, 1, 1), paint(trunk, 0.45, 0.32, 0.22)]);
-    this.mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    // realism audit (2027-01-01): simple cone/blob trees (the manifest's fallback when no 'flora' tile layer is
+    // published) were the "simple green cones, no shading" trees flagged by the live screenshot -- Standard +
+    // cast/receive shadow instead of flat Lambert.
+    this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
   }
 
   build(t, ctx) {
@@ -531,6 +542,8 @@ export class TreeLayer extends RingLayer {
     const g = new THREE.Group();
     const conifer = new THREE.InstancedMesh(this.geoConifer, this.mat, count);
     const broad = new THREE.InstancedMesh(this.geoBroad, this.mat, count);
+    conifer.castShadow = true; conifer.receiveShadow = true;
+    broad.castShadow = true; broad.receiveShadow = true;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
     const c = new THREE.Color();
     let ic = 0, ib = 0;

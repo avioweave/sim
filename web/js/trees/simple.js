@@ -181,7 +181,7 @@ const NOISE = 'float simpleNoise(vec2 p) { return fract(sin(dot(p, vec2(12.9898,
 
 // leaf crowns / cones: per-instance colour x vertex colour, per-instance leaf cover (iCover) as a dither keep share
 export function makeLeafMaterial() {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\n attribute float iCover; varying float vCover;')
@@ -211,7 +211,7 @@ const BARE_HASH = `
     return bareHash(floor(t / exp2(lod)) + vec2(seed * 613.0, lod * 97.0));
   }`;
 export function makeBareMaterial(tex, { a2c = false } = {}) {
-  const m = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.85 });
   m.alphaToCoverage = a2c;
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader

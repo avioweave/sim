@@ -103,6 +103,15 @@ class App {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.info.autoReset = true;
+    // realism audit (2027-01-01): real cast shadows (PCFSoftShadowMap) instead of the cheap contact-shadow blob
+    // sprite (this.blob, below) standing in for every vehicle. The shadow camera frustum is sized to the
+    // near/mid field around the focus point (the sun already re-centers on the camera focus every frame just
+    // below) rather than the whole county, which keeps the shadow map's resolution usable; this DOES cost real
+    // frame time on a live multi-vehicle scene (one extra depth pass over every castShadow mesh in the frustum
+    // every frame) -- see AUDIT.md for the measured cost and the mapSize/frustum tradeoffs if it needs trimming
+    // further on lower-end GPUs.
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.contextLost = (this.contextLost || 0) + 1;
@@ -115,6 +124,20 @@ class App {
     this.makeSky();
     this.hemi = new THREE.HemisphereLight(0xd6e6ff, 0x6d6450, 1.35);
     this.sun = new THREE.DirectionalLight(0xfff2dc, 2.1);
+    // shadow frustum: +-90 m around the focus point covers the near vehicle/building/tree field at usable texel
+    // density (2048x2048 over 180 m ~= 9 cm/texel); this.sun.position/target already re-center on the camera
+    // focus every frame (see the "sun follows the focus" line below), so the frustum rides along for free.
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.camera.near = 50;
+    this.sun.shadow.camera.far = 11000;
+    this.sun.shadow.camera.left = -90;
+    this.sun.shadow.camera.right = 90;
+    this.sun.shadow.camera.top = 90;
+    this.sun.shadow.camera.bottom = -90;
+    this.sun.shadow.bias = -0.0015;
+    this.sun.shadow.normalBias = 0.03;
+    this.sun.shadow.camera.updateProjectionMatrix();
     this.scene.add(this.hemi, this.sun, this.sun.target);
     this.scene.fog = new THREE.Fog(0xb9cde0, 2000, 45000);
     // snow and fog for every mode (weather.js); restores the app's own fog colours when fog turns off

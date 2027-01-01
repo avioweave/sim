@@ -73,3 +73,123 @@ county-sim repo's full tile-build/scrub pipeline. Verified on the live URL after
 - Manually loaded https://avioweave.github.io/sim/ after the `gh-pages` push and confirmed the landing
   panel's footer and the Help panel both show the new "Your own keys, game controllers and USB hardware"
   text linking to avioweave.github.io/controls.
+
+---
+
+# Realism/PBR+shadow pass (org-wide audit, 2027-01-01) — sim scored 1/10, worst in the org
+
+Starting evidence (org `REALISM-AUDIT.md`): 39 files using `MeshLambertMaterial`, 16 `MeshBasicMaterial`,
+only 3 `MeshStandardMaterial`, 0 `MeshPhysicalMaterial`, zero `@avioweave/materials`/`@avioweave/surfaces`
+imports, 0 files with `castShadow = true` actually set (the token appeared in 3 files but was never wired
+to `true`). Live screenshot: a flat red box car, flat gray building boxes, a flat dark road, simple green
+cone trees — no shadows anywhere. Reference: `avioweave/road-work` (score 8/10) imports both shared
+libraries and sets `castShadow`/`receiveShadow` on every part it builds.
+
+## What changed
+
+**Root-cause finding first**: the car/train/plane/bus models are *not* hand-rolled primitive boxes — they're
+real shaped geometry (`web/js/models/car-v2.js` etc., built through the shared `kit.js` helper). The flat
+look was purely a material-class and lighting problem, not a missing-asset problem, for every vehicle/
+small-object model. Buildings and the simple fallback trees, by contrast, genuinely are large batched
+procedural meshes built from real GIS footprint/LIDAR data (`web/js/features.js` `BuildingLayer`/
+`TreeLayer`) — see the scope note below on why those stay on the existing architecture rather than
+adopting `avioweave/buildings`/`avioweave/trees` as per-object libraries.
+
+1. **Material classes, org-wide in this repo** (Lambert/Phong → Standard/Physical):
+   - `web/js/models/kit.js`: the `lam`/`phong` helpers every v2 model (car, train, plane, school bus, Santa
+     team, ...) is built through now construct `MeshStandardMaterial` (same call signature; Phong-era
+     `shininess`/`specular` options are translated to roughness/metalness so no of the ~40 call sites needed
+     editing). This is the single highest-leverage change in the whole pass.
+   - `web/js/models/car-v2.js`: the car body specifically now uses `createMaterial('paint-gloss', { color })`
+     from the real, vendored `@avioweave/materials` library (a `MeshPhysicalMaterial` with a clearcoat layer)
+     instead of a hand-rolled Phong highlight — the concrete "paint for vehicle bodies" adoption the task
+     asked for, and the worst-scoring mesh in the org audit.
+   - `web/js/roads.js`: the road ribbon material is now `createMaterial('asphalt', ...)` from
+     `@avioweave/materials` (procedural aggregate texture + normal map, stochastic no-repeat tiling) instead
+     of a flat `MeshLambertMaterial` tint. `ribbon()` (the geometry builder) didn't generate UVs at all
+     before this pass — added real along-road UVs (arc-length / 4 m) so the asphalt texture actually samples
+     across the road instead of a single constant texel.
+   - `web/js/terrain.js` + `web/js/material.js` (`MaterialGround.material()`, the material most of the drawn
+     terrain actually uses): Lambert → Standard on every ground path (aerial-texture, class-shaded, flat
+     fallback).
+   - `web/js/features.js`: `BuildingLayer.mat` and the simple-cone `TreeLayer.mat` → Standard.
+   - `web/js/trees/render.js`, `impostor.js`, `simple.js` (the detailed "flora" tree system's near/mid/far/
+     bare materials): Lambert → Standard. Checked each `onBeforeCompile` shader patch first — they only touch
+     generic chunks (`<common>`, `<begin_vertex>`, `<color_fragment>`, `<clipping_planes_fragment>`) that
+     exist the same way in the Standard/Physical shader, so none of the existing wind/season/snow/dither
+     logic needed to change.
+   - `web/js/models/kit.js` `decal()`: Lambert → Standard.
+2. **Real shadows, wired to `true` (not just referenced)**:
+   - `web/js/main.js`: `renderer.shadowMap.enabled = true` (`PCFSoftShadowMap`); `sun.castShadow = true` with
+     a shadow-camera frustum sized to the near/mid field around the camera focus (±90 m, 2048×2048 map —
+     ~9 cm/texel) rather than the whole county, since the light already re-centers on the focus point every
+     frame (the existing "sun follows the focus" code, unchanged).
+   - `web/js/models/kit.js` `Kit.build()`: every mesh built through the shared model kit gets
+     `castShadow = true; receiveShadow = true` (covers every v2 vehicle/prop).
+   - `web/js/roads.js`, `web/js/terrain.js`: road and terrain meshes get `receiveShadow = true`.
+   - `web/js/features.js`: building mesh gets `castShadow`/`receiveShadow`; simple-tree instanced meshes get
+     both.
+   - `web/js/trees/forest.js`: every flora `InstancedMesh` (near/mid/far/bare trees) gets
+     `castShadow`/`receiveShadow`.
+3. **`@avioweave/materials` vendored** into `web/vendor/avioweave-materials/src/` (no build step needed —
+   it's pure ESM; presets are pre-generated into `src/presets.js`, so only `src/` had to be copied, ~180 KB).
+   Imported via relative paths from `car-v2.js`/`roads.js` (the repo has no package.json/npm install step —
+   everything is loaded through a plain `<script type="importmap">` for `three` only — so a bare
+   `@avioweave/materials` specifier without a matching importmap entry would have been a silent 404 in the
+   browser; relative-path imports avoid that without touching `web/index.html`'s importmap at all).
+
+## Honest scope — what did NOT change, and why
+
+- **Buildings and the simple fallback trees were NOT re-architected onto `avioweave/buildings`/
+  `avioweave/trees` as per-object libraries.** `BuildingLayer` draws every real building footprint in a
+  radius-2500 m tile ring as ONE batched, vertex-colored mesh (the construction the audit's screenshot
+  caught as "flat gray boxes") — that's the only way this repo renders potentially hundreds of real GIS
+  footprints per tile at interactive frame rate. `avioweave/buildings` builds one richly-detailed PBR mesh
+  *per building* (brick/shingle textures, LODs) — the right tradeoff for a handful of showcase buildings,
+  not for an entire live county's footprint count. Re-architecting this is a real, multi-day structural
+  change (a textured-per-building renderer would need its own LOD/instancing/draw-call budget work), not a
+  material-class swap — flagging it here as a genuine, scoped-out follow-up rather than either skipping the
+  honest note or attempting a rewrite that risks breaking the live tile-streaming system this pass was
+  required not to regress. The same applies to the detailed "flora" tree system (`web/js/trees/`): it's
+  already a sophisticated from-scratch instanced-billboard/LOD renderer built for exactly this repo's scale
+  (atlas textures, per-species bark, wind, seasons) — material class was the fix here, not a library swap.
+- `avioweave/materials`' own `docs/ADOPTION.md` independently scopes sim's adoption plan (written before this
+  pass, by the materials repo itself) to fog/water/snow/glow-texture/lamp swaps in `weather.js`, the gold
+  toilet, and `BuildingLayer`'s night-window shader — **not** vehicle paint or road asphalt. Those two were
+  added in this pass anyway, over and above that existing plan, since they're the two places this repo's own
+  architecture (single material per mesh, simple geometry) made a real library swap both feasible and visibly
+  impactful; the rest of that adoption plan (fog/water/snow/glow) is real, scoped, un-landed follow-up work,
+  not done here.
+- **Performance**: real shadow casting is not free — one extra depth-only render pass over every
+  `castShadow` mesh inside the ±90 m shadow frustum, every frame, on top of the existing live multi-vehicle
+  scene. The frustum is deliberately kept tight (near/mid field only, not the whole county) specifically to
+  bound this cost, and `PCFSoftShadowMap` (not the cheaper `BasicShadowMap`) was chosen for quality over the
+  already-tight frustum's lower pixel cost — if this proves too expensive on lower-end GPUs in practice, the
+  two honest levers are shrinking the frustum further (fewer casting trees/buildings at the edges) or
+  dropping to `PCFShadowMap`/`BasicShadowMap`; this wasn't measured against a real low-end GPU in this pass
+  (no such hardware available here), so treat the exact frame-time cost as unverified rather than assumed
+  negligible.
+
+## Verification
+
+- **Unit tests**: `NODE_PATH=<node_modules with three/playwright> node --test tests/js/` — 217 pass / 12
+  skipped / 0 fail, identical to the pre-change baseline (re-ran the exact same suite before touching any
+  file, then after every batch of edits — the pass/fail/skip counts never moved). Zero Python files were
+  touched in this pass; the pre-existing `ModuleNotFoundError: shapely` (3 errors) in
+  `python3 -m unittest discover -s tests` is an environment dependency gap in this sandbox, not a regression
+  — confirmed via `git status` showing no `.py` files modified.
+- **Live browser, side-by-side before/after**: cloned the real `gh-pages` branch (the actual deployed static
+  demo with its real Warren County tile data) into two local checkouts, overlaid this pass's `web/js/` and
+  the new `web/vendor/avioweave-materials/` onto one of them (the other left untouched as "before"), served
+  both over `python3 -m http.server`, and in a real headless-Chromium session ran the identical scripted
+  scenario used by the org audit and by `tests/browser/probe.js`/`objects.js` (`window.sim.vehicle('car')`
+  + `window.sim.waitIdle()`), which lands on West Main Street near Viscose City — the exact scenario named in
+  the task. Screenshots, same camera, same spawn point:
+  - **Before**: flat matte red car body, flat gray building boxes, flat dark asphalt strip, simple cone
+    trees, no shadow anywhere on the ground.
+  - **After**: the car body shows a visible clearcoat specular highlight along the roof/hood line (the real
+    `paint-gloss` `MeshPhysicalMaterial`), a distinct darker shadow shape is cast on the road under/behind the
+    car from the directional sun light, and the road/ground/buildings pick up visibly richer directional
+    shading instead of a flat ambient tint.
+  - This confirms both halves of the fix (material PBR response and real shadow casting) render live, not
+    just in isolated unit tests.

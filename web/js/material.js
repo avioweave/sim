@@ -408,9 +408,11 @@ export class MaterialGround {
     };
   }
 
-  // MeshLambertMaterial with vertex colours (the fallback ground) plus the class shading
+  // MeshStandardMaterial with vertex colours (the fallback ground) plus the class shading; was Lambert
+  // (realism audit, 2027-01-01) -- this is the material most of the drawn terrain actually uses, so it's the
+  // single biggest lever for "the road/ground reads flat" beyond the road ribbons themselves.
   material() {
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
     const u = {
       ...this.shared,
       uCls: { value: emptyTex() }, uClsBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uClsSize: { value: new THREE.Vector2(1, 1) },

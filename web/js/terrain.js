@@ -262,11 +262,14 @@ export class Terrain {
     geo.computeBoundingSphere();
     geo.computeBoundingBox();
     // material ground (material.js): class tiles shaded in the shader, the height/slope colours as fallback
-    const mat = src ? new THREE.MeshLambertMaterial({ map: src.tex })
+    // realism audit (2027-01-01): Lambert -> Standard on every fallback path (this.ground.material() above is
+    // already Standard); receiveShadow so vehicles/trees/buildings actually darken the ground under them.
+    const mat = src ? new THREE.MeshStandardMaterial({ map: src.tex, roughness: 0.95 })
       : col && this.ground ? this.ground.material()
-      : col ? new THREE.MeshLambertMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ color: this.fallbackColor });
+      : col ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }) : new THREE.MeshStandardMaterial({ color: this.fallbackColor, roughness: 0.95 });
     mat.wireframe = this.wire;
     const mesh = new THREE.Mesh(geo, mat);
+    mesh.receiveShadow = true;
     mesh.name = 'terrain:' + t.k;
     mesh.matrixAutoUpdate = false;
     mesh.userData.tile = t.k;
