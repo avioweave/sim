@@ -26,6 +26,16 @@ export const phong = (color, o = {}) => {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...rest });
 };
 
+// PBR pass continuation (realism audit follow-up, 2027-01-02): small always-lit indicator parts (nav/strobe/
+// beacon/tail/landing lights, lamp lenses) across several v2 models used raw MeshBasicMaterial outside the
+// lam/phong helpers above, so the first pass's kit.js fix never reached them. Same low-risk approach: one shared
+// helper, call sites unchanged in shape. `emissive` (not just `color`) keeps the "lit bulb" look under the real
+// directional sun instead of going flat/dark like a plain Standard material would.
+export const glow = (color, o = {}) => {
+  const { emissiveIntensity = 1.1, roughness = 0.35, metalness = 0, ...rest } = o;
+  return new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity, roughness, metalness, ...rest });
+};
+
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
 
 // transform a geometry in place: position, Euler rotation (XYZ), scale

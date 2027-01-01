@@ -68,7 +68,7 @@ function flakeTexture() {
 
 // add the snow-cover tint to a Lambert material (keeps any existing onBeforeCompile, e.g. lit windows on buildings)
 export function patchSnowMaterial(mat) {
-  if (!mat || mat.userData.snowPatched || !mat.isMeshLambertMaterial) return;
+  if (!mat || mat.userData.snowPatched || !(mat.isMeshLambertMaterial || mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial)) return;
   mat.userData.snowPatched = true;
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {

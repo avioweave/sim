@@ -41,9 +41,9 @@ const M = {
   hoof: phong(0x231b15, { shininess: 30 }),
   antler: lam(0xffffff, { vertexColors: true }),
   harness: lam(0x9b1b1b, { emissive: 0x1a0303 }),
-  nose: new THREE.MeshBasicMaterial({ color: 0xff2a1a }),
+  nose: new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff2a1a, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0 }),
   noseBlack: phong(0x111111, { shininess: 90, specular: 0x777777 }),
-  lamp: new THREE.MeshBasicMaterial({ color: 0xffd890 }),
+  lamp: new THREE.MeshStandardMaterial({ color: 0xffd890, emissive: 0xffd890, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0 }),
   glass: phong(0xfff0c0, { emissive: 0x806020, transparent: true, opacity: 0.8 }),
 };
 const GIFT = [0x2e8b57, 0x1f5fbf, 0xd23b3b, 0xe0b020, 0x8a3fbf, 0xf0f0f0].map((c) => lam(c, { emissive: 0x101010 }));

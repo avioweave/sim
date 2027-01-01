@@ -10,8 +10,8 @@ const G = 9.81;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 
-function mat(color, opts = {}) { return new THREE.MeshLambertMaterial({ color, ...opts }); }
-function box(w, h, d, m) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); }
+function mat(color, opts = {}) { return new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...opts }); }
+function box(w, h, d, m) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.castShadow = true; mesh.receiveShadow = true; return mesh; }
 
 // place a vehicle object: position (e, y, n) with heading, pitch (nose up +), roll (right wing down +)
 function pose(obj, e, y, n, heading, pitch = 0, roll = 0) {
@@ -342,22 +342,27 @@ export class Train extends Vehicle {
     for (const c of this.cars) this.obj.add(c);
     this.camDist = 55; this.camHeight = 14; this.cockpit.set(-0.8, 4.7, -8.0);
     // track: ballast with embankment sides, two rails, sleepers; streamed in chunks near the camera
-    const ballastMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const railMat = new THREE.MeshLambertMaterial({ color: 0x8e8f92 });
-    const tieMat = new THREE.MeshLambertMaterial({ color: 0x4a3b2e });
+    const ballastMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x8e8f92, roughness: 0.4, metalness: 0.6 });
+    const tieMat = new THREE.MeshStandardMaterial({ color: 0x4a3b2e, roughness: 0.85, metalness: 0 });
     const tieGeo = new THREE.BoxGeometry(2.6, 0.18, 0.25);
     this.ribbon = new RouteRibbon(route, (r, i0, i1) => {
       const grp = new THREE.Group();
       const y = (i) => r.h[i];
-      grp.add(new THREE.Mesh(stripGeometry(r, i0, i1, 2.4, -2.4, (i) => y(i) + 0.15, 0x7b7066), ballastMat));
+      const ballast1 = new THREE.Mesh(stripGeometry(r, i0, i1, 2.4, -2.4, (i) => y(i) + 0.15, 0x7b7066), ballastMat);
+      ballast1.receiveShadow = true; grp.add(ballast1);
       const gl = (i) => Math.min(y(i) - 3.5, ctx.terrain.height(r.e[i], r.no[i], y(i) - 3.5) - 0.5);
-      grp.add(new THREE.Mesh(stripGeometry(r, i0, i1, 6.5, 2.4, (i) => [gl(i), y(i) + 0.15], 0x6a6256), ballastMat));
-      grp.add(new THREE.Mesh(stripGeometry(r, i0, i1, -2.4, -6.5, (i) => [y(i) + 0.15, gl(i)], 0x6a6256), ballastMat));
+      const ballast2 = new THREE.Mesh(stripGeometry(r, i0, i1, 6.5, 2.4, (i) => [gl(i), y(i) + 0.15], 0x6a6256), ballastMat);
+      ballast2.receiveShadow = true; grp.add(ballast2);
+      const ballast3 = new THREE.Mesh(stripGeometry(r, i0, i1, -2.4, -6.5, (i) => [y(i) + 0.15, gl(i)], 0x6a6256), ballastMat);
+      ballast3.receiveShadow = true; grp.add(ballast3);
       for (const off of [0.72, -0.72]) {
-        grp.add(new THREE.Mesh(stripGeometry(r, i0, i1, off + 0.05, off - 0.05, (i) => y(i) + 0.42, 0x8e8f92), railMat));
+        const rail = new THREE.Mesh(stripGeometry(r, i0, i1, off + 0.05, off - 0.05, (i) => y(i) + 0.42, 0x8e8f92), railMat);
+        rail.castShadow = true; rail.receiveShadow = true; grp.add(rail);
       }
       const ns = Math.floor((r.s[i1] - r.s[i0]) / 0.65);
       const ties = new THREE.InstancedMesh(tieGeo, tieMat, ns);
+      ties.castShadow = true; ties.receiveShadow = true;
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3();
       for (let k = 0; k < ns; k++) {
         const a = r.at(r.s[i0] + k * 0.65);

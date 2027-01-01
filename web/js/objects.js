@@ -59,7 +59,7 @@ export function kit() {
   if (KIT) return KIT;
   const base = (geo) => { geo.translate(0, 0.5, 0); return geo; };     // unit height, base at y = 0
   const faceN = (geo) => { geo.rotateY(Math.PI); return geo; };          // plane geometries face +z: turn to -z (north)
-  const L = (color, o = {}) => new THREE.MeshLambertMaterial({ color, ...o });
+  const L = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...o });
   const oct = new THREE.CircleGeometry(0.38, 8); oct.rotateZ(Math.PI / 8);
   // octagon UVs from positions so the STOP texture fits
   const fixUV = (geo, r) => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / (2 * r), 0.5 + p.getY(i) / (2 * r)); return geo; };
@@ -82,15 +82,15 @@ export function kit() {
     mat: {
       wood: L(0x6e5a44), galv: L(0x9ca1a6), dark: L(0x2b2d30), green: L(0x1f3a2c), black: L(0x18191b),
       head: L(0x23241f), white: L(0xf0f0ea),
-      paint: new THREE.MeshLambertMaterial({ color: 0xf2f2ec, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -24 }),
+      paint: new THREE.MeshStandardMaterial({ color: 0xf2f2ec, roughness: 0.8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -24 }),
       stop: L(0xffffff, { map: signTexture('stop') }), yield: L(0xffffff, { map: signTexture('yield') }),
       gate: L(0xffffff, { map: signTexture('gate') }),
-      lamp: new THREE.MeshLambertMaterial({ color: 0xdedbd0, emissive: 0x000000 }),
-      lens: new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
-      red: new THREE.MeshBasicMaterial({ color: 0xff2a1a, toneMapped: false }),
-      redOff: new THREE.MeshBasicMaterial({ color: 0x3a0d0a }),
+      lamp: new THREE.MeshStandardMaterial({ color: 0xdedbd0, roughness: 0.6, metalness: 0, emissive: 0x000000 }),
+      lens: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0, toneMapped: false }),
+      red: new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff2a1a, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0, toneMapped: false }),
+      redOff: new THREE.MeshStandardMaterial({ color: 0x3a0d0a, roughness: 0.6, metalness: 0 }),
       pad: L(0x8c877d),
-      fence: new THREE.MeshLambertMaterial({ color: 0x9aa0a6, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
+      fence: new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.7, metalness: 0.2, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
       equip: L(0x7d848a),
       wire: new THREE.LineBasicMaterial({ vertexColors: true, fog: true }),
       lattice: new THREE.LineBasicMaterial({ color: 0x8b9095, fog: true }),
@@ -113,7 +113,7 @@ export function kit() {
 function speedMat(v) {
   const k = kit();
   let m = k.spd.get(v);
-  if (!m) { m = new THREE.MeshLambertMaterial({ color: 0xffffff, map: signTexture('spd', v) }); k.spd.set(v, m); }
+  if (!m) { m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, map: signTexture('spd', v) }); k.spd.set(v, m); }
   return m;
 }
 
@@ -165,6 +165,7 @@ class Batch {
       im.instanceMatrix.needsUpdate = true;
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.computeBoundingSphere();
+      im.castShadow = true; im.receiveShadow = true;
       it.mesh = im;
       group.add(im);
     }
@@ -724,7 +725,8 @@ export class TallLayer extends ObjLayer {
     }
     t.markLights = null;
     if (!balls.length) return;
-    const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 10), new THREE.MeshLambertMaterial({ color: 0xffffff }), balls.length);
+    const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, metalness: 0 }), balls.length);
+    im.castShadow = true; im.receiveShadow = true;
     const col = new THREE.Color();
     balls.forEach(([p, c, r], i) => {
       _m.compose(_p.set(p[0], p[2] - r, -p[1]), _q.identity(), _s.set(r, r, r));

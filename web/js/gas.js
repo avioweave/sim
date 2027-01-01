@@ -99,11 +99,11 @@ export class GasCanopies {
     const down = new THREE.PlaneGeometry(1, 1); down.rotateX(Math.PI / 2);          // faces -y (seen from below)
     const flat = new THREE.PlaneGeometry(1, 1); flat.rotateX(-Math.PI / 2);         // faces +y
     this.mat = {
-      roof: new THREE.MeshLambertMaterial({ color: 0xdedfdc, side: THREE.DoubleSide }),
-      post: new THREE.MeshLambertMaterial({ color: 0xc9cbc8 }),
-      under: new THREE.MeshBasicMaterial({ color: COOL.clone().multiplyScalar(1.6), toneMapped: false }),
-      pool: new THREE.MeshBasicMaterial({ map: poolTexture(), color: COOL.clone().multiplyScalar(1.25), transparent: true,
-        depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
+      roof: new THREE.MeshStandardMaterial({ color: 0xdedfdc, side: THREE.DoubleSide, roughness: 0.75, metalness: 0.1 }),
+      post: new THREE.MeshStandardMaterial({ color: 0xc9cbc8, roughness: 0.6, metalness: 0.3 }),
+      under: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: COOL.clone().multiplyScalar(1.6), emissiveIntensity: 1, roughness: 0.6, metalness: 0, toneMapped: false }),
+      pool: new THREE.MeshStandardMaterial({ map: poolTexture(), color: 0x1a1a1a, emissive: COOL.clone().multiplyScalar(1.25), emissiveIntensity: 1, transparent: true,
+        depthWrite: false, blending: THREE.AdditiveBlending, roughness: 0.6, metalness: 0, toneMapped: false, fog: false,
         polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -24 }),
       glow: glowMaterial(glowTexture()),
     };
@@ -112,7 +112,7 @@ export class GasCanopies {
     this.pool = new THREE.InstancedMesh(flat, this.mat.pool, Math.max(1, N));
     this.posts = new THREE.InstancedMesh(box, this.mat.post, Math.max(1, this.nPosts + this.fpPostList.length));
     this.pool.renderOrder = 2;
-    for (const m of [this.roof, this.under, this.pool, this.posts]) { m.frustumCulled = false; m.matrixAutoUpdate = false; this.group.add(m); }
+    for (const m of [this.roof, this.under, this.pool, this.posts]) { m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = true; m.receiveShadow = true; this.group.add(m); }
     this.roof.name = 'gas-roof'; this.under.name = 'gas-underside'; this.pool.name = 'gas-pool'; this.posts.name = 'gas-posts';
     this.roof.setColorAt(0, new THREE.Color(1, 1, 1));   // allocates instanceColor (inferred tint)
     const zero = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -121,7 +121,7 @@ export class GasCanopies {
     this.fpRoof = new THREE.Mesh(new THREE.BufferGeometry(), this.mat.roof);
     this.fpUnder = new THREE.Mesh(new THREE.BufferGeometry(), this.mat.under);
     this.fpRoof.name = 'gas-fp-roof'; this.fpUnder.name = 'gas-fp-underside';
-    for (const m of [this.fpRoof, this.fpUnder]) { m.frustumCulled = false; m.matrixAutoUpdate = false; this.group.add(m); }
+    for (const m of [this.fpRoof, this.fpUnder]) { m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = true; m.receiveShadow = true; this.group.add(m); }
     this.fpKey = null;
     const gp = new THREE.BufferGeometry();
     gp.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(N * 3), 3));

@@ -9,7 +9,7 @@
 // start with 0).
 //   buildPlaneV2({lod}) -> { group, prop }   (the sim spins prop.rotation.z like v1's)
 import * as THREE from 'three';
-import { V, lam, phong, xf, rodGeo, loft, profileGeo, Kit, withLOD, textTexture, decal } from './kit.js';
+import { V, lam, phong, xf, rodGeo, loft, profileGeo, Kit, withLOD, textTexture, decal, glow } from './kit.js';
 
 const SEG = [1, 0.6, 0.35];
 const sg = (n, lod, min = 3) => Math.max(min, Math.round(n * SEG[lod]));
@@ -150,11 +150,11 @@ export function buildPlaneV2({ lod = 0 } = {}) {
     k.add(white, loft([{ p: s0.toArray(), rx: 0.05, ry: 0.022 }, { p: s1.toArray(), rx: 0.045, ry: 0.02 }], 8, { up: V(0, 0, 1) }));
     if (lod < 2) k.add(white, rodGeo(V(sx * 1.6, 1.68, -1.5), V(sx * 1.6, 2.29, -1.45), 0.015, 0.015, 5));
     // lights: nav (red left, green right) and white strobe at the tip, landing light in the left leading edge
-    k.add(new THREE.MeshBasicMaterial({ color: sx < 0 ? 0xff2020 : 0x20ff40 }), xf(new THREE.SphereGeometry(0.05, 8, 6), sx * 5.64, 2.45, -1.82));
-    if (lod < 2) k.add(new THREE.MeshBasicMaterial({ color: 0xffffff }), xf(new THREE.SphereGeometry(0.035, 6, 4), sx * 5.64, 2.45, -1.6));
+    k.add(glow(sx < 0 ? 0xff2020 : 0x20ff40), xf(new THREE.SphereGeometry(0.05, 8, 6), sx * 5.64, 2.45, -1.82));
+    if (lod < 2) k.add(glow(0xffffff), xf(new THREE.SphereGeometry(0.035, 6, 4), sx * 5.64, 2.45, -1.6));
     if (lod === 0) k.add(dark, rodGeo(V(sx * 0.2, 2.42, -1.2), V(sx * 0.2, 2.47, -1.2), 0.03, 0.03, 8));   // fuel cap
   }
-  if (lod < 2) k.add(new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), xf(new THREE.BoxGeometry(0.2, 0.08, 0.02), -2.4, 2.27, -2.0));
+  if (lod < 2) k.add(glow(0xfff6d8), xf(new THREE.BoxGeometry(0.2, 0.08, 0.02), -2.4, 2.27, -2.0));
   // horizontal stabilizer + elevator, vertical fin + rudder, dorsal fillet
   const hs = (sx, f0, f1, x0, x1) => {
     const st = [x0, x1].map((x) => { const c = 1.15 - (x / 1.75) * 0.35; return { x: sx * x, y: 1.78, zLE: 3.2 + (1.15 - c) * 0.5, chord: c }; });
@@ -164,8 +164,8 @@ export function buildPlaneV2({ lod = 0 } = {}) {
   const fin = [[2.6, 1.95], [3.3, 2.08], [3.82, 2.72], [4.05, 2.74], [4.0, 1.85], [3.0, 1.85]];
   k.add(white, profileGeo(fin, 0.09, lod < 2 ? 0.02 : 0, 4));
   k.add(red, profileGeo([[4.02, 1.82], [4.08, 2.7], [4.32, 2.66], [4.28, 1.8]], 0.07, lod < 2 ? 0.015 : 0, 4));   // rudder
-  k.add(new THREE.MeshBasicMaterial({ color: 0xff3020 }), xf(new THREE.SphereGeometry(0.045, 8, 6), 0, 2.78, 3.95));     // beacon
-  k.add(new THREE.MeshBasicMaterial({ color: 0xffffff }), xf(new THREE.SphereGeometry(0.03, 6, 4), 0, 1.84, 4.34));      // tail light
+  k.add(glow(0xff3020), xf(new THREE.SphereGeometry(0.045, 8, 6), 0, 2.78, 3.95));     // beacon
+  k.add(glow(0xffffff), xf(new THREE.SphereGeometry(0.03, 6, 4), 0, 1.84, 4.34));      // tail light
   // cowling details: air inlets beside the spinner, exhaust stack, oil-door seam
   for (const sx of [-1, 1]) k.add(black, xf(new THREE.CircleGeometry(0.1, 10), sx * 0.25, 1.36, -3.77, 0, Math.PI, 0, 1, 0.65, 1));
   if (lod < 2) k.add(metal, rodGeo(V(0.18, 1.06, -3.1), V(0.2, 0.98, -3.0), 0.03, 0.03, 6));

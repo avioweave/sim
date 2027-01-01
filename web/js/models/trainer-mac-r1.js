@@ -4,7 +4,7 @@
 // white tail light, red flashing beacon on top of the fin, landing + taxi lights in the left wing leading edge.
 import * as THREE from 'three';
 
-const L = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
+const L = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0, ...o });
 const BOX_GEOMETRIES = new Map();
 function sharedBox(w, h, d) {
   const key = `${w}/${h}/${d}`;
@@ -124,9 +124,11 @@ export function buildTrainer({ registration, reg, pattern = 'stripes', colors = 
   const primary = colors.primary ?? stripe ?? 0x1d3c78;
   const accent = colors.accent ?? stripe2 ?? 0xc9a227;
   const g = new THREE.Group();
-  const white = L(base), dark = L(0x22262b), glass = L(0x2b4256, { transparent: true, opacity: 0.55, side: THREE.DoubleSide }), tire = L(0x151515), metal = L(0xa9adb1);
+  const white = L(base), dark = L(0x22262b),
+    glass = new THREE.MeshPhysicalMaterial({ color: 0x2b4256, transparent: true, opacity: 0.55, side: THREE.DoubleSide, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    tire = L(0x151515), metal = L(0xa9adb1);
   const s1 = L(primary), s2 = L(accent);
-  const add = (m, x, y, z, rx = 0, ry = 0, rz = 0) => { m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
+  const add = (m, x, y, z, rx = 0, ry = 0, rz = 0) => { m.position.set(x, y, z); m.rotation.set(rx, ry, rz); if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } g.add(m); return m; };
   const box = (w, h, d, m) => new THREE.Mesh(sharedBox(w, h, d), m);
   // fuselage: cowling, cabin, tapering tail cone
   const cowlProfile = [[0, -4.19], [0.32, -4.18], [0.42, -4.03], [0.50, -3.58], [0.55, -2.82], [0.55, -2.66], [0, -2.66]];
@@ -189,7 +191,7 @@ export function buildTrainer({ registration, reg, pattern = 'stripes', colors = 
       const slash = add(box(0.022, 0.075, 0.8, s2), s * 0.60, 1.04, -1.22);
       slash.rotation.x = 0.55;
     }
-    const r = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshLambertMaterial({ map: regMap, transparent: true }));
+    const r = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshStandardMaterial({ map: regMap, roughness: 0.8, transparent: true }));
     r.rotation.y = s * Math.PI / 2; r.position.set(s * 0.47, 1.55, 2.3); g.add(r);
   }
   // doors on both sides (outline seams); the right one can swing open for the jumper
@@ -257,13 +259,14 @@ export function buildTrainer({ registration, reg, pattern = 'stripes', colors = 
   const prop = new THREE.Group(); prop.position.set(0, 1.18, -4.25); g.add(prop);
   const sp = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.4, 12), white); sp.rotation.x = -Math.PI / 2; sp.position.z = -0.1; prop.add(sp);
   const blade = box(1.9, 0.14, 0.04, dark); prop.add(blade);
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.95, 24), new THREE.MeshBasicMaterial({ color: 0x333333, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.95, 24), new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
   disc.position.set(0, 1.18, -4.27); g.add(disc);
   // Lamp lenses remain attached to the airframe when the sprites are switched off.
   for (const light of trainerLightSpec()) {
     const lens = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6),
-      new THREE.MeshBasicMaterial({ color: light.color === 'strobe' ? 0xffffff : light.color === 'aviRed' ? 0xcc2020 : light.color }));
-    lens.position.set(...light.pos); lens.name = `lens-${light.id}`; g.add(lens);
+      new THREE.MeshStandardMaterial({ color: light.color === 'strobe' ? 0xffffff : light.color === 'aviRed' ? 0xcc2020 : light.color,
+        emissive: light.color === 'strobe' ? 0xffffff : light.color === 'aviRed' ? 0xcc2020 : light.color, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0 }));
+    lens.position.set(...light.pos); lens.name = `lens-${light.id}`; lens.castShadow = true; lens.receiveShadow = true; g.add(lens);
     lampHousings.push(lens);
   }
   // The cockpit is a separate group so its controls can be driven by the flight model.

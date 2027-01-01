@@ -32,7 +32,7 @@ export function tartanTexture() {
 const lathe = (pts, seg = 14) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 
 export function piper({ doublet = 0x16181c, hose = 0xe9e1cc, playing = true } = {}) {
-  const tartan = new THREE.MeshLambertMaterial({ map: tartanTexture(), side: THREE.DoubleSide });
+  const tartan = new THREE.MeshStandardMaterial({ map: tartanTexture(), side: THREE.DoubleSide, roughness: 0.9, metalness: 0 });
   const M = { skin: lam(0xe7b994), doublet: lam(doublet), hose: lam(hose), red: lam(0xa51d24), black: phong(0x111113, { shininess: 60 }),
     white: lam(0xf1ede4), silver: phong(0xc7ccd2, { shininess: 100 }), wood: phong(0x1a1412, { shininess: 50 }), cap: lam(0x1b2340) };
   const g = new THREE.Group(); g.name = 'piper';

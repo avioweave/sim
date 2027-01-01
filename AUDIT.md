@@ -170,6 +170,92 @@ adopting `avioweave/buildings`/`avioweave/trees` as per-object libraries.
   (no such hardware available here), so treat the exact frame-time cost as unverified rather than assumed
   negligible.
 
+## Realism/PBR pass, continuation 2 (2027-01-02) — the 32 files the first pass's cascading fix missed
+
+A fresh grep after the first pass above (which fixed `kit.js`'s shared `lam`/`phong` helpers, every v2 model
+built through them, `roads.js`, `terrain.js`, `trees/forest.js`) still found 107 real `MeshLambertMaterial`/
+`MeshBasicMaterial` instantiations across 32 files — core vehicle/infrastructure files the v2-model cascade
+never reached because they build materials through their OWN local helper or raw `new THREE.Mesh(...)` calls
+outside `kit.js`, not files the first pass skipped on purpose.
+
+**What changed** (same low-risk pattern as the first pass: find each file's own material-construction
+helper — `lam`/`L`/`mat`/`glow` — and swap the `THREE.Mesh*Material` constructor inside it; call sites need
+no changes):
+
+- `web/js/models/kit.js`: added a new exported `glow(color, o)` helper (`MeshStandardMaterial` with
+  `emissive` set to the same color) for the small always-lit indicator parts — nav/strobe/beacon/tail/landing
+  lights, lamp lenses — that used raw `MeshBasicMaterial` outside the existing `lam`/`phong` helpers. Reused
+  across every v2 plane model.
+- **Priority (core vehicle/infrastructure) files, fully converted, all real occurrences closed**:
+  `web/js/models/plane-v2.js` (7→0), `plane-v2-r0.js` (5→0), `piper.js` (1→0), `trainer-mac-r1.js` (4→0,
+  canopy upgraded to `MeshPhysicalMaterial` with clearcoat for a real glass look), `web/js/vehicles.js`
+  (4→0, includes the train's ballast/rail/tie materials — rail got `metalness: 0.6` for steel), `web/js/
+  objects.js` (10→1, the one remaining is an intentionally-unlit ground glow decal, see below),
+  `web/js/boats/steamboat-current.js` (1→0), `web/js/airport.js` (1→0), `web/js/bridges.js` (2→0),
+  `web/js/gas.js` (4→0, canopy underside/pool-glow kept their "always lit, not affected by the sun" look via
+  `emissive` instead of `MeshBasicMaterial`), `web/js/closures.js` (1→0), `web/js/models/water-tower.js`
+  (1→0), `web/js/santa.js` (4→2, see exceptions below). Also fixed two adjacent core files the first pass's
+  "every v2 model" claim should have covered but didn't: `web/js/models/santa-v2.js` (santa.js's own v2
+  sleigh/reindeer model, same nose/lamp pattern as santa.js — 2→0) and `web/js/roads.js`'s lane-marking
+  `lineMat` (the asphalt base material was fixed in pass 1; the white/yellow stripe overlay on top of it was
+  missed — 1→0).
+- **`web/js/weather.js`**: fixed a latent bug the first pass introduced — `patchSnowMaterial()` gated its
+  snow-tint shader patch on `mat.isMeshLambertMaterial`, so once pass 1 converted `terrain.js`/`trees/`/
+  `features.js` to Standard, every snow-cover call silently no-op'd on exactly the materials it needs to
+  patch. Now checks `isMeshLambertMaterial || isMeshStandardMaterial || isMeshPhysicalMaterial`.
+- **Shadows**: wired `castShadow`/`receiveShadow = true` once in each touched file's own existing shared
+  per-mesh chokepoint, not per call site — `objects.js`'s `Batch.build()`, `vehicles.js`'s `box()` helper,
+  `trainer-mac-r1.js`'s `add()` helper, `santa.js`'s `cyl()`/`sph()`/`bx()` helpers, `water-tower.js`'s `mk()`
+  helper, `gas.js`'s per-InstancedMesh setup loops — exactly the same "one shared spot, not every call site"
+  approach `kit.js`'s `Kit.build()` used in pass 1. Files with no pre-existing shared helper (`bridges.js`,
+  `airport.js`) got shadow flags set directly on the handful of meshes their material fix touched.
+
+**Deliberately left unlit (MeshBasicMaterial), and why** — small, explicit, same category as pass 1's
+buildings/trees scope note: these are unlit-by-design glow/decal effects where a lit PBR response would
+visibly break the look (uneven shading across a symmetric glow disc/halo, or a contact-shadow blob that's
+supposed to stay a flat dark patch regardless of sun angle), not files skipped for lack of time.
+  - `web/js/objects.js` `KIT.mat.groundGlow` — an additive-blended ground light-pool decal.
+  - `web/js/santa.js` (2 of the original 4): the delivery-beacon light column and the lead reindeer's
+    red-nose glow cone/halo — both transparent, additive-blended, `fog: false` glow sprites.
+  - `web/js/main.js` — the blob contact-shadow decal under the active vehicle (radial-gradient canvas
+    texture, meant to read as a constant soft shadow, not a lit surface).
+  - `web/js/models/prop-disc.js` — the spinning-prop motion-blur disc, whose opacity is animated 0→visible
+    by `applyPropBlend()`; a lit material would shade unevenly across the disc as the camera angle changes,
+    breaking the blur illusion.
+
+**Remaining gap, explicitly deferred (seasonal/event/novelty files, as instructed)** — NOT touched in this
+pass; still real `MeshLambertMaterial`/`MeshBasicMaterial` users, listed here so nobody has to re-grep to
+find them:
+
+| File | Count |
+|---|---|
+| `web/js/models/holiday-star.js` | 10 |
+| `web/js/models/holiday-star-r0.js` | 10 |
+| `web/js/models/gold-toilet-r1.js` | 6 |
+| `web/js/events/merry-market.js` | 4 |
+| `web/js/events/burns-night.js` | 3 |
+| `web/js/events/lone-pine-day.js` | 3 |
+| `web/js/models/gold-toilet.js` | 3 |
+| `web/js/models/gold-toilet-r0.js` | 3 |
+| `web/js/models/parade-floats.js` | 3 |
+| `web/js/events/camping-for-hunger.js` | 2 |
+| `web/js/events/crowd.js` | 2 |
+| `web/js/events/red-kettles.js` | 1 |
+| `web/js/goldtoilet/gold-toilet.js` | 1 |
+| `web/js/models/beer-garden-tent.js` | 1 |
+| `web/js/models/marching-band.js` | 1 |
+
+These are lower-priority (seasonal/event/novelty props, not files that appear in normal day-to-day sim use)
+and were left alone by design per this pass's scope, rather than rushed through — they follow the exact same
+conversion recipe documented above (find the file's own `lam`-style helper or raw constructor, swap it,
+re-run `node --test tests/js/`) and are a clean, well-scoped next pass.
+
+**Before/after, repo-wide**: 107 real `MeshLambertMaterial`/`MeshBasicMaterial` instantiations across 32
+files before this pass → 58 real instantiations across 19 files after: the 53 in the 15 seasonal/event files
+in the table above (genuinely deferred) plus the 5 deliberately-unlit exceptions (`objects.js` 1, `santa.js`
+2, `main.js` 1, `prop-disc.js` 1) documented just above, which are an intentional design choice, not a gap.
+Every core vehicle/infrastructure file named in this pass's brief is now fully converted to zero.
+
 ## Verification
 
 - **Unit tests**: `NODE_PATH=<node_modules with three/playwright> node --test tests/js/` — 217 pass / 12

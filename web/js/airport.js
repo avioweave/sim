@@ -72,7 +72,7 @@ export class AirportSurfaces {
     this.runway = doc.runway;
     this.group = new THREE.Group();
     this.group.name = 'airport';
-    this.mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
     this.sites = doc.sites.map((s) => {
       const { xy, lift, col, idx } = mergeSite(s);
       const g = new THREE.BufferGeometry();

@@ -20,7 +20,7 @@
 //                                t s (flash clock), night, strobes, beacon, nav, landing (booleans)
 //   planeV2LOD(opts) -> THREE.LOD (hero / near / mid / far) with .setPlaneState(state) and .rigs
 import * as THREE from 'three';
-import { V, lam, phong, xf, rodGeo, loft, Kit } from './kit.js';
+import { V, lam, phong, xf, rodGeo, loft, Kit, glow } from './kit.js';
 
 import { buildPropDisc, applyPropBlend } from './prop-disc.js';
 
@@ -406,7 +406,7 @@ function paintTexture(livery) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-  const mat = new THREE.MeshLambertMaterial({ map: t });
+  const mat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, metalness: 0 });
   PAINT.set(key, mat);
   return mat;
 }
@@ -608,15 +608,15 @@ export function buildPlaneV2({ lod = 'near', doorsOpen = 0, flaps = 0, lights = 
       fp.push([pr, [lerp(pr[0], sx * 0.62, 0.5), lerp(pr[1], wy, 0.75), z], [sx * 0.62, wy - 0.004, z]]);
     }
     k.add(white, gridGeo(fp, () => true, { wrap: false, flip: sx > 0 }));
-    k.add(new THREE.MeshBasicMaterial({ color: sx < 0 ? 0xff2020 : 0x20ff40 }), xf(new THREE.SphereGeometry(0.045, 8, 6), ...LIGHTS[sx < 0 ? 'navL' : 'navR']));
+    k.add(glow(sx < 0 ? 0xff2020 : 0x20ff40), xf(new THREE.SphereGeometry(0.045, 8, 6), ...LIGHTS[sx < 0 ? 'navL' : 'navR']));
     if (d <= 2) {   // fuel filler cap on top of each wing near the root
       const fc = wingPoint(sx * 1.9, 0.3, true);
       k.add(dark, rodGeo(fc, fc.clone().add(V(0, 0.025, 0)), 0.035, 0.035, sg(10, d, 6)));
     }
   }
-  const strobeMat = new THREE.MeshBasicMaterial({ color: 0xbfc4c8 });
+  const strobeMat = glow(0xbfc4c8);
   for (const s of ['strobeL', 'strobeR']) k.add(strobeMat, xf(new THREE.SphereGeometry(0.035, 6, 4), ...LIGHTS[s]));
-  const landingMat = new THREE.MeshBasicMaterial({ color: 0xd9d4c0 });
+  const landingMat = glow(0xd9d4c0);
   if (d <= 2) k.add(landingMat, xf(new THREE.CircleGeometry(0.07, 10), ...LIGHTS.landing, 0, Math.PI, 0));
   // sensors on the left wing: pitot tube under the wing, stall-warning inlet in the leading edge
   if (d <= 1) {
@@ -658,8 +658,8 @@ export function buildPlaneV2({ lod = 'near', doorsOpen = 0, flaps = 0, lights = 
     hh.kit.build(hh.inner);
     rig.hinges.rudder = hh;
   }
-  k.add(new THREE.MeshBasicMaterial({ color: 0xffffff }), xf(new THREE.SphereGeometry(0.03, 6, 4), ...LIGHTS.tail));
-  const beaconMat = new THREE.MeshBasicMaterial({ color: 0x8a1810 });
+  k.add(glow(0xffffff), xf(new THREE.SphereGeometry(0.03, 6, 4), ...LIGHTS.tail));
+  const beaconMat = glow(0x8a1810);
   k.add(beaconMat, xf(new THREE.CylinderGeometry(0.035, 0.04, 0.08, 8), ...LIGHTS.beacon));
 
   // ---- exhaust stack, static port; antennas
@@ -713,7 +713,7 @@ export function buildPlaneV2({ lod = 'near', doorsOpen = 0, flaps = 0, lights = 
   // ---- registration marks on both sides of the aft fuselage (14 CFR 45.25(b)(2), 45.29(b)(1): 12 in)
   if (d <= 2) {
     const { tex, len, h } = marksTexture(registration, hexCss(marksColor(C)));
-    const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.3, polygonOffset: true, polygonOffsetFactor: -2 });
+    const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, transparent: true, alphaTest: 0.3, polygonOffset: true, polygonOffsetFactor: -2 });
     const zc = 1.35, yc = 1.735;   // glyphs y 1.58..1.89, above the stripes
     for (const sx of [-1, 1]) g.add(new THREE.Mesh(marksPatch(sx, zc, yc, len, h, sg(12, d, 6), 3), mat));
     rig.marks = { z0: zc - len / 2, z1: zc + len / 2, height: MARK_H, charWidth: MARK_W, gap: MARK_GAP };

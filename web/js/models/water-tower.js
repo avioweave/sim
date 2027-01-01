@@ -210,7 +210,7 @@ function level(p, L) {
   }
   const g = new THREE.Group();
   g.name = `water-tower:${WATER_TOWER_LEVELS[L]}`;
-  const mk = (geos, mat, name) => { if (!geos.length) return; const m = new THREE.Mesh(merge(geos), mat); m.name = name; g.add(m); };
+  const mk = (geos, mat, name) => { if (!geos.length) return; const m = new THREE.Mesh(merge(geos), mat); m.name = name; m.castShadow = true; m.receiveShadow = true; g.add(m); };
   const mats = materials();
   mk(tank, mats.paint, 'tank');
   mk(iron, mats.paint, 'steel');
@@ -223,7 +223,7 @@ function level(p, L) {
 let _mats = null;
 function materials() {
   // one vertex-coloured material for everything (paint, bare steel and concrete are vertex colours): 1 draw call per level
-  return (_mats ||= { paint: new THREE.MeshLambertMaterial({ vertexColors: true }) });
+  return (_mats ||= { paint: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.1 }) });
 }
 
 // waterTower({ lod: 'auto'|'hero'|'mid'|'far'|'impostor', ...SILK_MILL_TOWER overrides })

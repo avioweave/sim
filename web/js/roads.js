@@ -32,7 +32,7 @@ export class Roads {
     this.pieces = new Map();
     this.mat = createMaterial('asphalt', { vertexColors: true, transparent: true, opacity: 0.94,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -10, depthWrite: true });
-    this.lineMat = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3,
+    this.lineMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0, polygonOffset: true, polygonOffsetFactor: -3,
       polygonOffsetUnits: -14, fog: true, side: THREE.DoubleSide });
     this.enabled = true;
     this.tick = 0;

@@ -13,8 +13,8 @@ export class BridgeLayer extends RingLayer {
   constructor(manifest, opts, app) {
     super('brg', manifest, { radius: 2500, cap: 30, ...opts });
     this.app = app;
-    this.concrete = new THREE.MeshLambertMaterial({ color: 0xa7a39a });
-    this.rail = new THREE.MeshLambertMaterial({ color: 0x8b8d90 });
+    this.concrete = new THREE.MeshStandardMaterial({ color: 0xa7a39a, roughness: 0.9, metalness: 0 });
+    this.rail = new THREE.MeshStandardMaterial({ color: 0x8b8d90, roughness: 0.4, metalness: 0.6 });
     this.decks = [];          // all loaded decks with their bbox (for deckAt)
   }
 

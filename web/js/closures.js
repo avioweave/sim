@@ -25,7 +25,7 @@ export function closureLayout(kind) {
 let shared = null;
 function parts() {
   if (shared) return shared;
-  const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, ...extra });
+  const lam = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0, ...extra });
   const orange = lam(ORANGE), white = lam(WHITE), post = lam(0x9a9a96), black = lam(0x222222);
   let stripes = orange, sign = white;
   if (typeof document !== 'undefined' && document.createElement) {

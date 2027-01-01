@@ -25,7 +25,7 @@ function santaModels() {
 const G = 9.81;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
-const lam = (color, o = {}) => new THREE.MeshLambertMaterial({ color, ...o });
+const lam = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...o });
 
 function pose(obj, e, y, n, heading, pitch = 0, roll = 0) {
   obj.position.set(e, y, -n);
@@ -55,14 +55,14 @@ const M = {
   hoof: lam(0x2a2018),
   antler: lam(0xd8c9a8, { emissive: 0x141008 }),
   harness: lam(0x9b1b1b, { emissive: 0x1a0303 }),
-  nose: new THREE.MeshBasicMaterial({ color: 0xff2a1a }),
-  lamp: new THREE.MeshBasicMaterial({ color: 0xffd890 }),
+  nose: new THREE.MeshStandardMaterial({ color: 0xff2a1a, emissive: 0xff2a1a, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0 }),
+  lamp: new THREE.MeshStandardMaterial({ color: 0xffd890, emissive: 0xffd890, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0 }),
 };
 const gifts = [0x2e8b57, 0x1f5fbf, 0xd23b3b, 0xe0b020, 0x8a3fbf].map((c) => lam(c, { emissive: 0x101010 }));
 
-function cyl(rt, rb, h, m, seg = 8) { return new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); }
-function sph(r, m, w = 10, h = 8) { return new THREE.Mesh(new THREE.SphereGeometry(r, w, h), m); }
-function bx(w, h, d, m) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); }
+function cyl(rt, rb, h, m, seg = 8) { const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); mesh.castShadow = true; mesh.receiveShadow = true; return mesh; }
+function sph(r, m, w = 10, h = 8) { const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, w, h), m); mesh.castShadow = true; mesh.receiveShadow = true; return mesh; }
+function bx(w, h, d, m) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.castShadow = true; mesh.receiveShadow = true; return mesh; }
 // a cylinder from a to b (Vector3s)
 function rod(a, b, r, m, seg = 6) {
   const d = new THREE.Vector3().subVectors(b, a);

@@ -57,12 +57,13 @@ export class RiverDrift {
   constructor() {
     this.geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);   // flat, its length along z
     this.tex = blobTexture();
-    this.mat = new THREE.MeshLambertMaterial({   // lit, so it dims at night with the water
-      map: this.tex, transparent: true, opacity: 0.7, depthWrite: false,
+    this.mat = new THREE.MeshStandardMaterial({   // lit, so it dims at night with the water
+      map: this.tex, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.7, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -24 });
     this.mesh = new THREE.InstancedMesh(this.geo, this.mat, N);
     this.mesh.name = 'river-drift';
     this.mesh.frustumCulled = false;
+    this.mesh.castShadow = false; this.mesh.receiveShadow = true;   // floating debris: flat on the water, no meaningful cast
     this.mesh.renderOrder = 3;                   // after the water ribbon and the river polygons
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.f = Array.from({ length: N }, () => ({ live: false }));
